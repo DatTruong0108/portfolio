@@ -78,7 +78,7 @@ const LINKEDIN_URL = "https://linkedin.com/in/dat-tan-truong";
 // Shared Google Drive link to the CV PDF. If it is ever emptied, the CV button and card render
 // as disabled placeholders (no href, aria-disabled) instead of a dead link. Typed `string` so the
 // empty-link checks in CvButton / ContactSection are not narrowed away.
-export const CV_URL: string ="https://drive.google.com/file/d/1V2H0Q6Qiq31PruTyHI6oUHpF7ChNG6Ll/view?usp=sharing";
+export const CV_URL: string = "https://drive.google.com/file/d/1V2H0Q6Qiq31PruTyHI6oUHpF7ChNG6Ll/view?usp=sharing";
 
 // The contact cards show the profile URLs without the scheme.
 const displayUrl = (url: string) => url.replace(/^https?:\/\//, "");
@@ -118,7 +118,7 @@ export const HERO = {
   name: "Truong Tan Dat",
   // U+00A0 (no-break space) before the dash, so text-wrap: balance never starts a line with "—".
   lead: "I build web products end to end\u00A0— from the API to the last pixel.",
-  body: "Three years across frontend and backend: Go and Node services that move millions of records, React and Next.js interfaces that stay fast under them. Lately I ship AI-assisted features for a national news site — embeddable widgets, streaming answer pages, and the measurement stack that proves they work.",
+  body: "More than a year across frontend and backend: Go and Node services that move millions of records, React and Next.js interfaces that stay fast under them. Lately I ship AI-assisted features for a national news site — embeddable widgets, streaming answer pages, and the measurement stack that proves they work.",
   quote: "\"An engine moves a car. A reason moves a man.\"",
   quoteCaption: "after the Vietnamese saying — \"Xe hơn nhau ở động cơ, con người hơn nhau ở động lực\"",
   primaryCta: { label: "See the work", href: "#projects" },
