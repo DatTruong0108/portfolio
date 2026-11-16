@@ -16,7 +16,7 @@ export function ExperienceSection() {
                 <p className="text-xs text-ink-muted">{entry.period}</p>
                 <h3 className="mt-2 text-lg text-ink">{entry.role}</h3>
                 <p className="mt-1 text-sm text-sea-text">{entry.company}</p>
-                <div className="copy-surface copy-surface-tight mt-4 max-w-[66ch]">
+                <div className="copy-surface copy-surface-tight mt-4 max-w-full">
                   <p className="text-body text-ink-muted">{entry.summary}</p>
 
                   <ul className="mt-4 space-y-2">

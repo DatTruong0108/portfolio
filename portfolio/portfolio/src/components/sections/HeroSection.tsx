@@ -1,6 +1,7 @@
 import { HERO } from "@/data/portfolio";
 import { Reveal } from "@/components/Reveal";
 import { DecodeText } from "@/components/DecodeText";
+import { CvButton } from "@/components/CvButton";
 
 export function HeroSection() {
   return (
@@ -47,6 +48,7 @@ export function HeroSection() {
             >
               {HERO.secondaryCta.label}
             </a>
+            <CvButton />
           </Reveal>
         </div>
       </div>

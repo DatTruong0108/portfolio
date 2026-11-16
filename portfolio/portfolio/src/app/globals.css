@@ -480,6 +480,57 @@ html[data-js] .hero-caret:not([data-ready]) {
   border-block: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
 }
 
+/* ---------- CV button ----------
+   Tertiary hero action: a dashed outline (the "not yet opened" file) that turns solid sea on
+   hover while the document glyph lifts and the external-link mark slides out; press settles it.
+   Without an href (CV_URL still empty) it plays the same effects but is inert. */
+.cv-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px dashed var(--line);
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.cv-icon {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.cv-external {
+  opacity: 0.45;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+.cv-button:hover {
+  border-style: solid;
+  border-color: var(--sea);
+  color: var(--sea-text);
+  background-color: color-mix(in srgb, var(--bg-raised) 55%, transparent);
+}
+
+.cv-button:hover .cv-icon {
+  transform: translateY(-2px);
+}
+
+.cv-button:hover .cv-external {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+
+.cv-button:active {
+  transform: translateY(1px);
+}
+
+.cv-button[aria-disabled="true"] {
+  cursor: default;
+}
+
 /* ---------- touch targets ---------- */
 /* At least 44x44px of hit area without changing the visual size. */
 .touch-target {
@@ -781,6 +832,18 @@ html:not([data-js]) [data-reveal] {
 
   .hero-caret {
     animation: none;
+  }
+
+  .cv-button,
+  .cv-icon,
+  .cv-external {
+    transition: none;
+  }
+
+  .cv-button:hover .cv-icon,
+  .cv-button:hover .cv-external,
+  .cv-button:active {
+    transform: none;
   }
 
   /* ThemeToggle never adds the class under reduced motion; this is the backstop. */

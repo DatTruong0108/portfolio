@@ -34,7 +34,7 @@ export function ProjectsSection() {
                     <article className="card-glow project-card material group h-full overflow-hidden rounded-lg border border-line bg-surface hover:border-sea/70">
                       {/* Fixed 2:1 box: a screenshot of any size is cropped (object-cover), never
                           resizes the card. The glyph sits underneath as the fallback. */}
-                      <div className="cover grid aspect-[2/1] place-items-center">
+                      <div className="cover grid aspect-2/1 place-items-center">
                         <span className="cover-glyph text-ink select-none" aria-hidden="true">
                           {project.glyph}
                         </span>
@@ -68,6 +68,19 @@ export function ProjectsSection() {
                             </button>
                           </h3>
                           <p className="mt-3 text-sm leading-relaxed text-ink-muted">{project.tagline}</p>
+
+                          {project.stats && project.stats.length > 0 && (
+                            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
+                              {project.stats.map((stat) => (
+                                <li key={stat} className="flex gap-2 text-xs leading-relaxed text-ink">
+                                  <span className="shrink-0 text-leaf" aria-hidden="true">
+                                    –
+                                  </span>
+                                  <span>{stat}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
 
                           <ul className="mt-5 flex flex-wrap gap-2">
                             {project.tech.slice(0, CARD_TAG_LIMIT).map((tech) => (

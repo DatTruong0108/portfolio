@@ -172,7 +172,7 @@ These are the reason the page is memorable. Keep all of them when porting.
    the viewport middle, never while a dialog is open. Each card's title is a
    `<button data-open>` whose `::after` covers the card.
 5. **Project modal** — backdrop blur, Esc to close, focus trap, focus returned on close.
-   Company projects show no repository link; personal and school ones show one button per
+   Company projects keep their source private and show a note saying so (a repo listed on one is a public write-up, flagged as such); personal and school ones show one button per
    entry in `links.repos`, so a project split across several repos lists them all.
    Implementation (`ProjectModal.tsx`): opened by document-level delegation on any
    `[data-open="<project id>"]` element (cards, experience tags, skill bubbles); an optional
@@ -242,7 +242,8 @@ export interface Project {
   role: string;
   tagline: string;
   glyph: string;              // cover fallback: shows while loading, or if the image fails
-  highlights: string[];
+  stats?: string[];           // ≤ 3 sourced facts: a line on the card, a strip atop the modal. Never invent one.
+  highlights: string[];       // headline outcomes first; the modal shows 4, the rest sit in a <details>
   tech: string[];             // authoritative, complete stack — see rules below
   // A project can own several repositories; `label` ("Frontend", "Backend") tells them
   // apart in the modal and is required past the first one.
@@ -276,8 +277,15 @@ modal tags both derive from it — never maintain a second mapping.
   project's `tech`. Their chips have no bubble, like Redis, SQL Server, MongoDB, Cursor and
   Claude CLI.
 
-Eight projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `multishare-landing`, `acamar-patent-api`,
-`space1`, `analyrics`, `evebox`, `discovery-app`.
+Eight projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `analyrics`, `multishare-landing`,
+`acamar-patent-api`, `space1`, `evebox`, `discovery-app`. (Analyrics moved up from sixth to third, owner-approved:
+it is the one project with public repositories.)
+
+**CV button.** `CV_URL` in `portfolio.ts` is the Google Drive link to the CV. It feeds the hero `CvButton` (tertiary,
+dashed outline that turns solid sea on hover) and the `cv` contact card. While it is `""` both render without an
+`href` and with `aria-disabled` — inert, not a dead link. With `CV_URL` set (current state) both are live links (new tab, `noopener`).
+
+No phone number is published on the page (removed by the owner); do not add one back.
 
 ## Images
 
@@ -286,11 +294,11 @@ Eight projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `mult
   no WebP/AVIF conversion, and the `sizes` prop is dropped from the HTML. Every image must be
   shipped pre-sized and pre-compressed. For covers: export at 920×460 (2× the 460px card,
   2:1), WebP or well-compressed JPEG, and name the file with its real extension
-  (`public/images/test.png` is actually a JPEG).
+  (an earlier placeholder, `test.png`, was actually a JPEG).
 - Project covers: `cover` is required on every project and each project has its **own**
-  entry (all currently point at the placeholder `/images/test.png` with a `TODO`). The alt
-  describes what that project's screenshot will show; re-check it when the real screenshot
-  lands.
+  entry (each a 920×460 WebP in `public/images/`). The alt
+  describes what that cover shows; re-check it when a cover is replaced. Originals (larger than 920×460)
+  are kept in `docs/cover-originals/`; resize with `sharp` to 920×460 WebP before shipping.
 - Covers render through `CoverImage` (client: removes itself on error so the glyph fallback
   shows instead of a broken-image icon) inside a fixed `aspect-[2/1]` box with
   `object-cover`, so any screenshot size is cropped, never reflows the card. `sizes` is
@@ -339,9 +347,10 @@ candidate competing for the same tab slot, for the sake of clients that request
 
 ## Open TODOs
 
-- The real GitHub and LinkedIn profile URLs are in `src/data/portfolio.ts` and feed the
-  JSON-LD `sameAs`, but the contact-card hrefs are still `#`. Do not ship with them.
-  Also marked `TODO`: the site URL (`SITE_URL`) and the school projects' repo links —
+- Covers: the current images look like illustrative mockups (brand names such as "crisp" and "cinebook", invented figures, garbled filler text), not captures of the real products. Swap in real screenshots when available; the owner will supply them. The proposed Backlinks data-flow diagram cover is still an option.
+- `CV_URL` (`src/data/portfolio.ts`) is set to the Google Drive CV. Check the file stays shared as "anyone with the link".
+- The GitHub and LinkedIn URLs are confirmed final; the contact cards and JSON-LD `sameAs` both
+  derive from the same constants. Still marked `TODO`: the site URL (`SITE_URL`) and the school projects' repo links —
   EveBox and Discovery each carry two placeholder entries (Frontend, Backend) whose labels
   and URLs still need confirming.
 - `public/og.png` still prints the placeholder `example.com`. Set `SITE_URL`, then re-run
