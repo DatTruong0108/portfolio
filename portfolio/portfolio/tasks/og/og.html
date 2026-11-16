@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>og.png source</title>
+<!-- JetBrains Mono is the site's cross-platform fallback; Consolas wins where it exists. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+  /* Dark-theme tokens, copied verbatim from src/app/globals.css (:root). Keep in sync. */
+  :root {
+    --bg-base: #05171c;
+    --line: #1c4f5c;
+    --sea: #8fd4e3;
+    --leaf: #86d9a8;
+    --text: #dceef0;
+    --text-muted: #8faab0;
+    --grid: rgba(143, 212, 227, 0.045);
+    --tide-1: rgba(62, 156, 180, 0.22);
+    --tide-2: rgba(63, 168, 119, 0.16);
+    --tide-3: rgba(62, 156, 180, 0.14);
+    --font-mono: Consolas, "JetBrains Mono", "Courier New", ui-monospace, monospace;
+    /* 72px = one grid cell: the copy's left edge sits on a grid line. > the 60px safe area. */
+    --pad: 72px;
+  }
+
+  * { margin: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+
+  body {
+    position: relative;
+    background: var(--bg-base);
+    color: var(--text);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* .layer-tide and .layer-grid from globals.css, unchanged. No grain, no glow. */
+  .layer-tide,
+  .layer-grid {
+    position: absolute;
+    inset: 0;
+  }
+
+  .layer-tide {
+    background:
+      radial-gradient(900px 520px at 12% -10%, var(--tide-1), transparent 62%),
+      radial-gradient(760px 520px at 92% 8%, var(--tide-2), transparent 60%),
+      radial-gradient(900px 600px at 50% 108%, var(--tide-3), transparent 65%);
+  }
+
+  .layer-grid {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(130% 100% at 50% 0%, #000 30%, transparent 85%);
+  }
+
+  .frame {
+    position: absolute;
+    inset: var(--pad);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Name group optically centred in the frame; the URL pinned to the bottom edge. */
+  .intro {
+    margin-block: auto;
+  }
+
+  /* Same treatment as the hero <h1> at md+: bold, leading 0.95, tracking -0.04em. */
+  .name {
+    font-size: 120px;
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  /* .hero-caret from globals.css, static (no blink in a still image). */
+  .caret {
+    display: inline-block;
+    width: 0.45em;
+    height: 0.72em;
+    margin-left: 0.12em;
+    margin-right: -0.57em;
+    background: var(--leaf);
+  }
+
+  .role {
+    margin-top: 22px;
+    font-size: 34px;
+    line-height: 1.2;
+    color: var(--sea);
+  }
+
+  .lead {
+    margin-top: 40px;
+    max-width: 640px;
+    font-size: 28px;
+    line-height: 1.45;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .url {
+    font-size: 20px;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+  <div class="layer-tide"></div>
+  <div class="layer-grid"></div>
+
+  <main class="frame">
+    <div class="intro">
+      <h1 class="name">Truong Tan Dat<span class="caret"></span></h1>
+      <p class="role">Fullstack Developer</p>
+      <!-- U+00A0 before the dash, as on the site: no line starts with "—". -->
+      <p class="lead">I build web products end to end&nbsp;— from the API to the last pixel.</p>
+    </div>
+    <p class="url" id="url">example.com</p>
+  </main>
+
+  <script>
+    // render.mjs passes the site URL from src/data/portfolio.ts as ?url=, so the image
+    // never drifts from SITE_URL.
+    const url = new URLSearchParams(location.search).get("url");
+    if (url) document.getElementById("url").textContent = url;
+  </script>
+</body>
+</html>

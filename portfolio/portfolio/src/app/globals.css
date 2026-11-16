@@ -1,0 +1,804 @@
+@import "tailwindcss";
+
+/* ---------- design tokens (dark is the default theme) ---------- */
+:root {
+  color-scheme: dark;
+  --bg-base: #05171c;
+  --bg-surface: #0b2831;
+  --bg-raised: #113845;
+  --line: #1c4f5c;
+  --sea: #8fd4e3;
+  --sea-deep: #3e9cb4;
+  --leaf: #86d9a8;
+  --leaf-deep: #3fa877;
+  /* Accent colours used as text. Dark accents already pass, so they alias the accents. */
+  --sea-text: var(--sea);
+  --leaf-text: var(--leaf);
+  --text: #dceef0;
+  --text-muted: #8faab0;
+  --grid: rgba(143, 212, 227, 0.045);
+  --tide-1: rgba(62, 156, 180, 0.22);
+  --tide-2: rgba(63, 168, 119, 0.16);
+  --tide-3: rgba(62, 156, 180, 0.14);
+  /* Grain: the ONE switch for the fourth background layer (both themes). 0 turns it off. */
+  --grain-opacity: 0.035;
+  /* Dark glow is tinted light; light glow is white (a tint would darken the page). */
+  --glow-tight: rgba(143, 212, 227, 0.1);
+  --glow-soft: rgba(143, 212, 227, 0.1);
+  --glow-soft-edge: rgba(134, 217, 168, 0.06);
+  --card-glow-center: rgba(134, 217, 168, 0.16);
+  --card-glow-mid: rgba(143, 212, 227, 0.1);
+  --copy-surface-strength: 55%;
+  --hero-light: rgba(62, 156, 180, 0.16);
+  /* Material: a 1px inner top highlight plus a soft deep shadow, at rest. */
+  --material-highlight: inset 0 1px 0 rgba(220, 238, 240, 0.06);
+  --material-shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.25), 0 8px 16px -12px rgba(0, 0, 0, 0.6);
+  --material-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 20px 40px -24px rgba(0, 0, 0, 0.7);
+  --material-shadow-lg: 0 1px 0 rgba(0, 0, 0, 0.35), 0 40px 80px -32px rgba(0, 0, 0, 0.8);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #f2f8f7;
+  --bg-surface: #ffffff;
+  --bg-raised: #e6f1f0;
+  --line: #c9dedc;
+  --sea: #1f7d93;
+  --sea-deep: #0e5f73;
+  --leaf: #2b8a61;
+  --leaf-deep: #1c6b4a;
+  /* Light accents fail as text on light backgrounds (sea 4.43:1, leaf 3.98:1 on --bg-base).
+     Darkened in HSL lightness only, until >= 4.5:1 on base, surface, raised and the hero
+     tide. Accents keep their original values for borders, icons and outlines. */
+  --sea-text: #1b6f82;
+  --leaf-text: #247351;
+  --text: #06232b;
+  --text-muted: #4a6b72;
+  --grid: rgba(14, 95, 115, 0.06);
+  --tide-1: rgba(62, 156, 180, 0.16);
+  --tide-2: rgba(63, 168, 119, 0.13);
+  --tide-3: rgba(62, 156, 180, 0); /* light has no bottom pool */
+  --glow-tight: rgba(255, 255, 255, 0.75);
+  --glow-soft: rgba(255, 255, 255, 0.55);
+  --glow-soft-edge: rgba(255, 255, 255, 0.2);
+  --card-glow-center: rgba(255, 255, 255, 0.75);
+  --card-glow-mid: rgba(255, 255, 255, 0.35);
+  --copy-surface-strength: 70%;
+  --hero-light: rgba(255, 255, 255, 0.7);
+  --material-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --material-shadow-sm: 0 1px 2px rgba(6, 35, 43, 0.06), 0 6px 14px -10px rgba(6, 35, 43, 0.18);
+  --material-shadow: 0 1px 2px rgba(6, 35, 43, 0.06), 0 12px 28px -18px rgba(6, 35, 43, 0.22);
+  --material-shadow-lg: 0 2px 4px rgba(6, 35, 43, 0.06), 0 32px 64px -28px rgba(6, 35, 43, 0.3);
+}
+
+/* `canvas`, not `base`: `text-base` is already Tailwind's font-size utility. */
+@theme inline {
+  --color-canvas: var(--bg-base);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-line: var(--line);
+  --color-sea: var(--sea);
+  --color-sea-deep: var(--sea-deep);
+  --color-leaf: var(--leaf);
+  --color-leaf-deep: var(--leaf-deep);
+  --color-sea-text: var(--sea-text);
+  --color-leaf-text: var(--leaf-text);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--text-muted);
+
+  --font-mono: Consolas, var(--font-jetbrains-mono), "Courier New", ui-monospace, monospace;
+
+  /* Lower bound: "Truong Tan Dat" holds one line at 360px+ in both Consolas and JetBrains Mono. */
+  --text-display: clamp(2.4rem, 9vw, 7rem);
+  --text-section: clamp(1.7rem, 4vw, 2.6rem);
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.7;
+
+  /* Section rhythm: spacing carries hierarchy (pt-section-md, pb-section-lg, ...). */
+  --spacing-section-sm: clamp(4rem, 8vw, 6rem);
+  --spacing-section-md: clamp(5rem, 10vw, 8rem);
+  --spacing-section-lg: clamp(6rem, 12vw, 10rem);
+  --spacing-section-xl: clamp(7rem, 14vw, 12rem);
+}
+
+/* ---------- base ---------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  /* Reserve the scrollbar gutter so locking scroll for the modal never shifts the page. */
+  scrollbar-gutter: stable;
+}
+
+/* Interface that only makes sense once JavaScript runs (carousel controls, hints). */
+html:not([data-js]) .js-only {
+  display: none;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--sea-text);
+  color: var(--bg-base);
+}
+
+:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- ambient layers ---------- */
+.layer-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(130% 100% at 50% 0%, #000 30%, transparent 85%);
+}
+
+/* Film grain over the tide and grid, under all content (main is z-10). Static: no motion. */
+.layer-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.layer-tide {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 12% -10%, var(--tide-1), transparent 62%),
+    radial-gradient(760px 520px at 92% 8%, var(--tide-2), transparent 60%),
+    radial-gradient(900px 600px at 50% 108%, var(--tide-3), transparent 65%);
+}
+
+/* Cursor spotlight (background set from motion values in CursorSpotlight.tsx). It sits
+   above the ambient layers but below <main> (z-10), so it lights the page behind the
+   content and never paints over text. */
+.layer-spot {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ---------- bits ---------- */
+.tag {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+}
+
+.hairline {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--line) 25%, transparent));
+}
+
+/* The hairline ends in a small node. */
+.hairline::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line);
+  transform: translateY(-50%);
+}
+
+/* One material for raised surfaces (cards, contact grid, chips, bubbles, modal sheet). */
+.material-sm {
+  box-shadow: var(--material-highlight), var(--material-shadow-sm);
+}
+
+.material {
+  box-shadow: var(--material-highlight), var(--material-shadow);
+}
+
+.material-lg {
+  box-shadow: var(--material-highlight), var(--material-shadow-lg);
+}
+
+/* Section index (01-05, nav order) before each heading; mono labels like "// languages". */
+.section-index {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.mono-label {
+  letter-spacing: 0.04em;
+}
+
+.card-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.card-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    340px circle at var(--cx, 50%) var(--cy, 50%),
+    var(--card-glow-center),
+    var(--card-glow-mid) 45%,
+    transparent 70%
+  );
+}
+
+.card-glow:hover::before,
+.card-glow:focus-visible::before {
+  opacity: 1;
+}
+
+/* ---------- glow-safe surfaces ----------
+   Body copy never sits directly on a glow. Each surface is a translucent backing in the
+   colour underneath it, feathered with a same-colour shadow so it has no visible edge;
+   the glow passes behind the text, attenuated. Strengths were set by measuring worst-case
+   contrast with the pointer parked on the text (>= 4.5:1 in both themes). */
+.copy-surface {
+  --copy-surface: color-mix(in srgb, var(--bg-base) var(--copy-surface-strength), transparent);
+  border-radius: 12px;
+  background: var(--copy-surface);
+  box-shadow: 0 0 24px 16px var(--copy-surface);
+}
+
+/* Tighter feather where a hairline sits close by (the experience timeline). */
+.copy-surface-tight {
+  box-shadow: 0 0 12px 8px var(--copy-surface);
+}
+
+.card-glow {
+  --card-bg: var(--bg-surface);
+}
+
+.card-copy {
+  --card-copy: color-mix(in srgb, var(--card-bg) 70%, transparent);
+  border-radius: 6px;
+  background: var(--card-copy);
+  box-shadow: 0 0 12px 6px var(--card-copy);
+}
+
+/* ---------- projects rail (static: native scroll + snap until the carousel lands) ---------- */
+.rail {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  /* Room for the light-theme hover lift and shadow, which the scroll container would
+     otherwise clip. Negative margins cancel it, so cards stay aligned with the heading. */
+  padding: 0.75rem 1.25rem 2.25rem;
+  margin: -0.25rem -1.25rem -1.75rem;
+  scroll-padding-inline: 1.25rem;
+  position: relative; /* slides' offsetLeft is measured against the rail */
+}
+
+/* With JavaScript: drag replaces the scrollbar; buttons, dots and arrow keys remain. */
+html[data-js] .rail {
+  scrollbar-width: none;
+}
+
+html[data-js] .rail::-webkit-scrollbar {
+  display: none;
+}
+
+@media (pointer: fine) {
+  html[data-js] .rail {
+    cursor: grab;
+  }
+}
+
+.rail[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.rail[data-dragging] * {
+  user-select: none;
+}
+
+/* The title button stretches over the whole card, so any click on the card opens it. */
+.card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.card-open:focus-visible {
+  outline: none;
+}
+
+/* Inset ring: the rail's overflow would clip an outline drawn outside the card. */
+.card-glow:has(.card-open:focus-visible) {
+  outline: 2px solid var(--leaf);
+  outline-offset: -2px;
+}
+
+.card-glow:has(.card-open:focus-visible)::before {
+  opacity: 1;
+}
+
+/* Light theme: a white glow is invisible on a white card, so light is expressed as
+   elevation instead (sea-hued shadow, sea border, slight lift). Dark keeps its glow. */
+.project-card {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+html[data-theme="light"] .project-card:hover,
+html[data-theme="light"] .project-card:has(.card-open:focus-visible) {
+  border-color: var(--sea);
+  box-shadow: var(--material-highlight), 0 8px 28px rgba(31, 125, 147, 0.18);
+  transform: translateY(-3px);
+}
+
+.slide {
+  flex: 0 0 auto;
+  width: min(86vw, 460px);
+  scroll-snap-align: center;
+}
+
+@media (min-width: 1024px) {
+  .slide {
+    width: 460px;
+  }
+}
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(140deg, rgba(62, 156, 180, 0.3), rgba(63, 168, 119, 0.18) 60%, transparent),
+    var(--bg-raised);
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* scanlines over the cover image */
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.05) 0 1px,
+    transparent 1px 11px
+  );
+  opacity: 0.7;
+}
+
+/* Stacking inside .cover: glyph (fallback) < image < scanlines < badge. A broken image shows
+   neither its alt text nor an icon over the glyph; the alt stays available to assistive tech. */
+.cover-image {
+  color: transparent;
+}
+
+/* Opaque: over a photo the shared 70% .tag backing let the image through (3.06:1 dark). */
+.cover-badge {
+  z-index: 2;
+  background: var(--bg-surface);
+}
+
+.cover-glyph {
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 0.22;
+}
+
+/* ---------- hero ---------- */
+/* Its own static light behind the name, faded out before the section ends. */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 22% 38%, var(--hero-light), transparent 70%);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+
+/* lg+: intro and CTAs on the left, the quote as a pull-quote on the right, bottom-aligned
+   with the intro. DOM (reading) order stays intro, quote, CTAs. */
+@media (min-width: 64rem) {
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-areas:
+      "intro quote"
+      "ctas .";
+    column-gap: clamp(3rem, 6vw, 6rem);
+    align-items: end;
+  }
+}
+
+/* Editorial pull-quote: a leaf rule, no box. .copy-surface (applied with it) still sits
+   behind the text so the glow passes behind it. */
+.pull-quote {
+  border-left: 2px solid var(--leaf);
+  border-radius: 0;
+  padding: 0.25rem 0 0.25rem 1.5rem;
+}
+
+/* Terminal caret after the name. Zero net width (negative right margin), so it can never
+   push "Dat" onto a new line. Hidden while the name decodes; static without JS. */
+.hero-caret {
+  display: inline-block;
+  width: 0.45em;
+  height: 0.72em;
+  margin-left: 0.12em;
+  margin-right: -0.57em;
+  background: var(--leaf);
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+html[data-js] .hero-caret:not([data-ready]) {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- projects plate ---------- */
+/* The centrepiece gets its own material: a full-bleed translucent surface band. */
+.projects-plate {
+  background: color-mix(in srgb, var(--bg-surface) 45%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+/* ---------- touch targets ---------- */
+/* At least 44x44px of hit area without changing the visual size. */
+.touch-target {
+  position: relative;
+}
+
+.touch-target::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- skills ---------- */
+.chip {
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.chip:hover,
+.chip[data-active="true"] {
+  border-color: var(--leaf);
+  color: var(--leaf-text);
+  transform: translateY(-2px);
+}
+
+.bubble {
+  animation: bubble-pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- project modal ---------- */
+.sheet-backdrop {
+  background: color-mix(in srgb, var(--bg-base) 72%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.sheet {
+  animation: sheet-in 0.34s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sheet-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* ---------- header: progressive enhancement ----------
+   The head script in layout.tsx sets html[data-js] before first paint. Without it the
+   nav stays a plain row of anchors; with it, mobile uses the toggle + animated panel. */
+.menu-toggle {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  html[data-js] .menu-toggle {
+    display: grid;
+  }
+
+  /* With JavaScript, the static row gives way to the animated panel in Header.tsx. */
+  html[data-js] .site-nav {
+    display: none;
+  }
+}
+
+.site-nav-panel a {
+  display: block;
+  padding-block: 0.75rem; /* 44px rows */
+}
+
+.nav-link[aria-current="true"] {
+  color: var(--sea-text);
+}
+
+.nav-link[aria-current="true"]::before {
+  content: "~";
+  opacity: 0.6;
+  margin-right: 0.15rem;
+}
+
+/* Left rail index: a vertical track; a marker slides to the current section; only the
+   current label shows (all labels on hover). */
+.rail-index {
+  --rail-item: 1.75rem;
+}
+
+.rail-track {
+  position: relative;
+  padding-left: 0.875rem;
+}
+
+.rail-track::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+.rail-marker {
+  position: absolute;
+  top: 0;
+  left: -0.5px;
+  width: 2px;
+  height: var(--rail-item);
+  border-radius: 1px;
+  background: var(--sea);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.7, 0.2, 1),
+    opacity 0.3s ease;
+}
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--rail-item);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  transition: color 0.3s ease;
+}
+
+.rail-label {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.rail-item[data-current="true"] {
+  color: var(--sea-text);
+}
+
+.rail-item[data-current="true"] .rail-label,
+.rail-index:hover .rail-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* Experience timeline: current role filled with a soft halo, past roles hollow rings. */
+.timeline-node {
+  position: absolute;
+  top: 0.5rem;
+  left: -5px;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+.timeline-node[data-current="true"] {
+  background: var(--leaf);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--leaf) 22%, transparent);
+}
+
+.timeline-node[data-current="false"] {
+  background: var(--bg-base);
+  border: 2px solid var(--leaf);
+}
+
+/* Header: no bottom border at the very top of the page (JS only; without JS it stays). */
+.site-header {
+  transition: border-color 0.3s ease;
+}
+
+html[data-js] .site-header[data-scrolled="false"] {
+  border-bottom-color: transparent;
+}
+
+/* ---------- theme switch ----------
+   Only the theme TOKENS transition, and only on <html>, and only while ThemeToggle has added
+   .theme-switching (~340ms). Registering them as <color> makes them animatable, so every
+   background, text colour, border, fill, gradient (cursor glow, hero light, tide, grid) and
+   feathered surface that reads a token moves in lockstep from ~25 transitions on one element.
+   No element gets its own transition rule, so hover/focus timing is never affected. Real
+   shadows use fixed colours and are not animated. (A per-element `transition` on `*` was tried
+   first: ~1,000 simultaneous transitions started late and out of step, then snapped.) */
+@property --bg-base { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-surface { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --bg-raised { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --sea { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --sea-deep { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --leaf { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --leaf-deep { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --sea-text { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --leaf-text { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --text-muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --glow-tight { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --glow-soft { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --glow-soft-edge { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --hero-light { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card-glow-center { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card-glow-mid { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --grid { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --tide-1 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --tide-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --tide-3 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --copy-surface-strength { syntax: "<percentage>"; inherits: true; initial-value: 55%; }
+
+html.theme-switching {
+  transition:
+    --bg-base 280ms ease,
+    --bg-surface 280ms ease,
+    --bg-raised 280ms ease,
+    --line 280ms ease,
+    --sea 280ms ease,
+    --sea-deep 280ms ease,
+    --leaf 280ms ease,
+    --leaf-deep 280ms ease,
+    --sea-text 280ms ease,
+    --leaf-text 280ms ease,
+    --text 280ms ease,
+    --text-muted 280ms ease,
+    --glow-tight 280ms ease,
+    --glow-soft 280ms ease,
+    --glow-soft-edge 280ms ease,
+    --hero-light 280ms ease,
+    --card-glow-center 280ms ease,
+    --card-glow-mid 280ms ease,
+    --grid 280ms ease,
+    --tide-1 280ms ease,
+    --tide-2 280ms ease,
+    --tide-3 280ms ease,
+    --copy-surface-strength 280ms ease;
+}
+
+/* For the length of the switch only, elements drop their own transitions so they read the
+   animated tokens directly; otherwise links, chips and the header border chase the tokens and
+   settle up to 300ms late. Hover/focus transitions are back the moment the class is removed. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none;
+}
+
+/* ---------- reveal fallbacks ----------
+   <Reveal> renders its hidden start state into the static HTML. Force it visible when
+   JavaScript never runs, and make it instant for reduced motion. */
+html:not([data-js]) [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .rail-marker,
+  .rail-item,
+  .rail-label,
+  .site-header {
+    transition: none;
+  }
+
+  .sheet {
+    animation: none;
+  }
+
+  .project-card,
+  .chip {
+    transition: none;
+  }
+
+  .hero-caret {
+    animation: none;
+  }
+
+  /* ThemeToggle never adds the class under reduced motion; this is the backstop. */
+  html.theme-switching {
+    transition: none;
+  }
+
+  .bubble {
+    animation: none;
+  }
+
+  .chip:hover,
+  .chip[data-active="true"] {
+    transform: none;
+  }
+
+  html[data-theme="light"] .project-card:hover,
+  html[data-theme="light"] .project-card:has(.card-open:focus-visible) {
+    transform: none;
+  }
+}

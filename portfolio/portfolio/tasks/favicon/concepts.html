@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Favicon concepts</title>
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body {
+    background: #05171c;
+    color: #dceef0;
+    font: 13px/1.5 Consolas, "JetBrains Mono", monospace;
+    padding: 28px 32px;
+    width: 1240px;
+  }
+  h1 { font-size: 15px; font-weight: 400; color: #8faab0; margin-bottom: 20px; }
+  .concept {
+    display: grid;
+    grid-template-columns: 200px 300px 300px 120px 180px;
+    gap: 20px;
+    align-items: center;
+    padding: 18px 0;
+    border-top: 1px solid #1c4f5c;
+  }
+  .label b { display: block; font-size: 15px; color: #86d9a8; font-weight: 400; }
+  .label span { color: #8faab0; }
+
+  /* Tab strips, approximating Chrome's dark and light themes. */
+  .strip { padding: 8px 8px 0; border-radius: 6px 6px 0 0; }
+  .strip.dark { background: #202124; }
+  .strip.light { background: #dee1e6; }
+  .tab {
+    display: flex; align-items: center; gap: 8px;
+    height: 34px; padding: 0 12px;
+    border-radius: 8px 8px 0 0;
+    font: 12px/1 "Segoe UI", system-ui, sans-serif;
+    white-space: nowrap; overflow: hidden;
+  }
+  .tab + .tab { margin-top: 6px; }
+  .dark .tab.active { background: #35363a; color: #e8eaed; }
+  .dark .tab.idle { color: #9aa0a6; }
+  .light .tab.active { background: #fff; color: #202124; }
+  .light .tab.idle { color: #5f6368; }
+  .tab img { width: 16px; height: 16px; flex: none; }
+  .tab img.x2 { width: 32px; height: 32px; }
+
+  .zoom { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; color: #8faab0; font-size: 11px; }
+  .zoom canvas { width: 112px; height: 112px; image-rendering: pixelated; }
+  .apple img { width: 180px; height: 180px; border-radius: 40px; display: block; }
+</style>
+</head>
+<body>
+  <h1>// favicon concepts — 16 / 32 in tab strips, 16px raster at 7x, 180 apple-icon (iOS mask preview)</h1>
+  <div id="sheet"></div>
+
+  <script>
+    const CONCEPTS = [
+      ["caret.svg", "1 · caret", "the hero caret, leaf"],
+      ["tilde.svg", "2 · tilde", "~ = $HOME and a wave, sea"],
+      ["prompt.svg", "3 · prompt", ">_ , leaf"],
+      ["monogram.svg", "test · TD", "monogram, leaf"],
+      ["tide-caret.svg", "test · tide caret", "caret, wave-cut top, leaf"],
+    ];
+
+    const sheet = document.getElementById("sheet");
+    for (const [file, name, note] of CONCEPTS) {
+      const strip = (theme) => `
+        <div class="strip ${theme}">
+          <div class="tab active"><img src="${file}" alt="">Truong Tan Dat — Fullstack Developer</div>
+          <div class="tab idle"><img src="${file}" alt="">Inbox</div>
+        </div>
+        <div class="strip ${theme}" style="margin-top:8px;border-radius:6px">
+          <div class="tab active" style="height:48px"><img class="x2" src="${file}" alt="">32px (2x screens)</div>
+        </div>`;
+      const row = document.createElement("section");
+      row.className = "concept";
+      row.innerHTML = `
+        <div class="label"><b>${name}</b><span>${note}</span></div>
+        <div>${strip("dark")}</div>
+        <div>${strip("light")}</div>
+        <div class="zoom"><canvas width="16" height="16"></canvas>16px raster</div>
+        <div class="apple"><img src="${file}" alt=""></div>`;
+      sheet.append(row);
+
+      // The browser's own 16px rasterisation, scaled up without smoothing.
+      const img = new Image();
+      img.onload = () => row.querySelector("canvas").getContext("2d").drawImage(img, 0, 0, 16, 16);
+      img.src = file;
+    }
+  </script>
+</body>
+</html>
