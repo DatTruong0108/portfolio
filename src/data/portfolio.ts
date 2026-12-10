@@ -276,6 +276,58 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    id: "metrics-work-logger",
+    title: "Daily Metrics Work Logger",
+    org: "Nam Viet — internal tool", // TODO: confirm the organisation name shown here.
+    kind: "company",
+    period: "Dec 2026",
+    role: "Solo Fullstack Developer",
+    glyph: "◔",
+    tagline: "An internal app where a QC team logs daily metrics work against an auto-started timer, and the lead reviews workload, assigns tasks and audits every edit.",
+    // Sourced from the repository history and ADRs. The "3 working days" and team-size figures in the
+    // docs are still marked "verify before publishing", so they are deliberately not used here.
+    stats: [
+      "Solo build, 118 commits · 9 PRs",
+      "12 recorded architecture decisions",
+      "~60 Vitest files + SQL tests",
+    ],
+    highlights: [
+      "Replaced spreadsheet tracking — no record of who did what, how long it took, or what changed afterwards — with one log entry per person, task and working day, captured by a timer that starts when a task is picked. Built solo, end to end, from the spec to production.",
+      "Server-authoritative time: the browser sends only the start time and elapsed seconds, and the server stamps the end time, clamps clock skew and derives paused time. Elapsed time is recomputed from timestamps rather than accumulated per tick, so background-tab throttling cannot drift it, and the timer survives reloads and multiple tabs.",
+      "Concurrency handled at three layers: a partial unique index as the final arbiter for one log per person, task and day, optimistic locking on updated_at for edits, and a transaction-scoped Postgres advisory lock for checklist-template version bumps.",
+      "Defense in depth: row-level security is on for every table with no policies, so the public key shipped to browsers can read nothing. The privileged key lives in a single server-only module, and a post-build scanner inspects client assets and prerendered payloads and fails the deploy if any secret reaches them.",
+      "Architecture enforced by tests: source-scanning tests fail the build if a Server Action calls anything before its role guard other than fetching the current user, or if a query bypasses the soft-delete helpers.",
+      "Audit trail: an append-only log of every manual edit, delete, proxy entry and assignment change. The business write happens first, and a failed audit write returns a warning instead of rolling back the user's data.",
+      "Role-based access (staff, lead, admin) behind a domain-plus-roster allow-list: Google sign-in restricted to a corporate domain and to pre-provisioned accounts, with sign-up disabled. Identity is re-resolved against the users table on every request, so a deactivated account loses access immediately.",
+      "Versioned checklist templates per person and task: every saved log points at the exact template version it used, and unsaved drafts are bound to that version and working day.",
+      "Latency-aware writes and resilient UI: independent reads run in parallel, since the app host and the database sit in different regions and serial round trips add up; the duplicate check is left to the unique index instead of an extra read, each table has its own Suspense and error boundary, and out-of-range pagination clamps to the last page.",
+      "Sign-in hardening against open redirects and spoofed forwarded-host headers, and PR-only, path-filtered GitHub Actions that skip heavy jobs for docs-only changes.",
+      "AI-assisted workflow: a phased plan with numbered tasks, each trade-off recorded as an ADR with the rejected options, custom Claude Code subagents and safety hooks, and a reviewer agent on every diff. For a production redirect bug it helped rule out the framework with a minimal reproduction, so the fix went into the proxy layer; it also showed that 98% of hosting credits came from deploys, not traffic, which led to a deploy-cadence policy.",
+    ],
+    tech: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "PostgreSQL",
+      "SQL",
+      "Supabase",
+      "Google OAuth",
+      "Row-Level Security",
+      "PL/pgSQL",
+      "Server Actions",
+      "Netlify",
+      "GitHub Actions",
+      "Vitest",
+    ],
+    // Internal product: no live URL. The repository is a public architecture write-up, not the source.
+    links: {
+      repos: [{ label: "Architecture showcase", href: "https://github.com/DatTruong0108/tracking-insight-architecture-showcase" }],
+    },
+    // TODO: no screenshot yet (glyph shows until the file exists). Supply a 920×460 WebP at this path.
+    cover: { src: "/images/metrics-work-logger.webp", alt: "Daily metrics work logger: task picker with a running timer, a paginated history table and an audit trail of edits" },
+  },
+  {
     id: "multishare-landing",
     title: "Multishare Landing Site",
     org: "Nam Viet — Multishare",
@@ -430,13 +482,14 @@ export const EXPERIENCE: Experience[] = [
     company: "Nam Viet Media",
     role: "Fullstack Developer",
     period: "Jul 2026 – Present",
-    summary: "Joined the Dev team and own three production products.",
+    summary: "Joined the Dev team and own production products.",
     bullets: [
       "Own the VOH AI question widget end to end — embed script, answer page, editor console, API, automation and the GA4/GTM measurement stack.",
       "Built and run, solo, an internal platform for the SEO and media teams: a daily backlink-tracking dashboard fed from Google Sheets, and a real-time duty roster for a 24/7 on-call rotation.",
+      "Built, solo, an internal daily metrics work logger for a QC team: a server-authoritative timer, one entry per person, task and day, and a full audit trail, with deny-all row-level security as a backstop.",
       "Built the Multishare marketing site across five page groups, bilingual, and handed it to the owning team.",
     ],
-    projectIds: ["voh-ai-widget", "backlinks-duty-platform", "multishare-landing"],
+    projectIds: ["voh-ai-widget", "backlinks-duty-platform", "metrics-work-logger", "multishare-landing"],
   },
   {
     id: "acamar-ai",
