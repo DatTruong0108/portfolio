@@ -352,11 +352,10 @@ candidate competing for the same tab slot, for the sake of clients that request
   (the glyph shows until then). Its `org` ("Nam Viet — internal tool") and title are also unconfirmed.
 - `CV_URL` (`src/data/portfolio.ts`) is set to the Google Drive CV. Check the file stays shared as "anyone with the link".
 - The GitHub and LinkedIn URLs are confirmed final; the contact cards and JSON-LD `sameAs` both
-  derive from the same constants. Still marked `TODO`: the site URL (`SITE_URL`) and the school projects' repo links —
-  EveBox and Discovery each carry two placeholder entries (Frontend, Backend) whose labels
+  derive from the same constants. `SITE_URL` is final (`https://dat-dev-portfolio-five.vercel.app`; `public/og.png`
+  prints it, so re-run `node tasks/og/render.mjs` if it ever changes). Still marked `TODO`: the school projects' repo
+  links — EveBox and Discovery each carry two placeholder entries (Frontend, Backend) whose labels
   and URLs still need confirming.
-- `public/og.png` still prints the placeholder `example.com`. Set `SITE_URL`, then re-run
-  `node tasks/og/render.mjs` — until then the script refuses to overwrite it (see SEO).
 - The Multishare tech stack is an assumption (Next.js / TypeScript / Tailwind / i18n) and
   needs confirming against the real repo.
 

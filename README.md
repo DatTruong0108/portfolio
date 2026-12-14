@@ -106,8 +106,6 @@ fails if its colours drift from the palette in `globals.css`.
 
 ## Before it goes live
 
-- `SITE_URL` in `src/data/portfolio.ts` is still `example.com`; set it, then re-render the OG
-  image.
 - The contact-card links are still `#`, and both personal-project repo links are unset.
 - Project covers all point at one placeholder image.
 - The Multishare stack is an assumption and needs checking against the real repo.

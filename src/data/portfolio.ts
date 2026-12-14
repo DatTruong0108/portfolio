@@ -69,10 +69,7 @@ export interface ContactLink {
 /* ============================================================
    Site
    ============================================================ */
-// TODO: SITE_URL is a placeholder; replace it before shipping.
-// public/og.png prints this domain: after changing it, re-run `node tasks/og/render.mjs`.
-// While it is a placeholder that script refuses to write the shipped image at all.
-const SITE_URL = "https://example.com";
+const SITE_URL = "https://dat-dev-portfolio-five.vercel.app";
 const GITHUB_URL = "https://github.com/DatTruong0108";
 const LINKEDIN_URL = "https://linkedin.com/in/dat-tan-truong";
 // Shared Google Drive link to the CV PDF. If it is ever emptied, the CV button and card render
@@ -429,8 +426,9 @@ export const PROJECTS: Project[] = [
     // TODO: real repository URLs, and a third entry if the Python AI service has its own repo.
     links: {
       repos: [
-        { label: "Frontend", href: "#" },
-        { label: "Backend", href: "#" },
+        { label: "Frontend", href: "https://github.com/tabuhcoding/EveboxFE" },
+        { label: "Backend", href: "https://github.com/tabuhcoding/EveboxBE" },
+        { label: "Utils", href: "https://github.com/tabuhcoding/EveboxUtils" }
       ],
     },
   },
@@ -459,8 +457,7 @@ export const PROJECTS: Project[] = [
     // TODO: real repository URLs. Drop to a single unlabelled entry if there is only one repo.
     links: {
       repos: [
-        { label: "Frontend", href: "#" },
-        { label: "Backend", href: "#" },
+        { label: "GitHub", href: "https://github.com/tabuhcoding/MovieGarden" }
       ],
     },
   },
