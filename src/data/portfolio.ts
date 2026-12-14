@@ -149,19 +149,19 @@ export const ABOUT: { quote: string; quoteCaption: string; paragraphs: string[];
       primary: "University of Science, VNU-HCM",
       secondary: [
         "B.Sc. Information Technology, Software Engineering",
-        "Aug 2021 – Nov 2025 · GPA 8.54 / 10",
+        "Aug 2021 – Nov 2025 · GPA 8.54/10 (≈ 3.4/4.0)",
       ],
     },
     {
       term: "languages",
       primary: "Vietnamese, native",
-      secondary: ["English (VSTEP B1, working proficiency)"],
+      secondary: ["English — professional working proficiency; technical documentation and this site written in English"],
     },
     { term: "based in", primary: "Ho Chi Minh City, Vietnam" },
     {
       term: "recognition",
       primary: "Top 25, RMIT Accessibility Design 2023",
-      secondary: ["Top 100, Shopee Contest 2022"],
+    { term: "availability", primary: "Open to remote (GMT+7) and on-site roles in Vietnam" },
     },
   ],
 };
