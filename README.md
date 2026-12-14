@@ -78,7 +78,8 @@ These are the reason the page is memorable, and the part most worth reading the 
    copy sits on its own feathered surface so the glow can never drop text below 4.5:1.
 2. **Hero decode** — the name scrambles into place once per page load, then settles behind a
    terminal caret. Server-rendered first, so no-JS and crawlers see the real name.
-3. **Scroll reveal** — content fades up with a short blur release as it enters the viewport.
+3. **Scroll reveal** — content fades up 10px (opacity + translate, no blur, 250ms) as it enters the
+   viewport. The hero is never revealed: it is readable at first paint, before any JavaScript.
 4. **Project carousel** — pointer drag, arrow keys, prev/next, snap to centre; touch keeps
    native scrolling.
 5. **Project modal** — focus trap, Esc to close, focus returned, the rest of the page `inert`.

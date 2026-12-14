@@ -251,7 +251,10 @@ export function CarouselDots({ titles, groupLabel, goToLabel }: CarouselDotsProp
 
   return (
     <div className="js-only mt-3 flex items-center">
-      <div role="group" aria-label={groupLabel} className="flex">
+      {/* min-w-0 + flex-wrap: the nine 44px buttons are 396px wide, more than a phone row
+          (335px at 375px). A flex item cannot shrink below its content without min-w-0, so the
+          group pushed the page wider; now the dots wrap onto a second row instead. */}
+      <div role="group" aria-label={groupLabel} className="flex min-w-0 flex-wrap">
         {titles.map((title, index) => (
           <button
             key={title}
@@ -268,7 +271,7 @@ export function CarouselDots({ titles, groupLabel, goToLabel }: CarouselDotsProp
           </button>
         ))}
       </div>
-      <span className="text-xs text-ink-muted tabular-nums" aria-hidden="true">
+      <span className="shrink-0 text-xs text-ink-muted tabular-nums" aria-hidden="true">
         {pad(activeIndex + 1)} / {pad(count)}
       </span>
     </div>

@@ -117,7 +117,9 @@ glow + grain they dropped to 4.31–4.49:1 without it.
 **Micro-detail.** Each visible `h2` is preceded by an `aria-hidden` index (`01`–`04`, nav
 order, from `SECTIONS` — never typed by hand) and its hairline ends in a node. The left rail
 index is a track with a sliding marker; only the current label shows. Carousel dots are 44px
-buttons (`aria-current` on the active one) with a `02 / 06` counter. The current role
+buttons (`aria-current` on the active one) with a `02 / 06` counter; the dot group is `min-w-0 flex-wrap`, so on a phone
+(nine dots = 396px > a 335px row at 375px) it wraps onto a second row instead of widening the page. Never let it shrink the
+44px buttons. The current role
 (`isCurrentRole`: period ends "Present") has a filled timeline node with a halo; past roles are
 hollow. The header's bottom border is hidden at the very top of the page (JS only). Mono group
 labels use `.mono-label` (0.04em tracking, lowercase).
@@ -153,8 +155,14 @@ These are the reason the page is memorable. Keep all of them when porting.
    so light-theme project cards express hover/focus as **elevation** instead (`.project-card`:
    `0 8px 28px rgba(31,125,147,.18)`, border → `--sea`, 3px lift; no lift under reduced
    motion). The rail's padding/negative margin exists so that shadow is not clipped.
-2. **Scroll reveal** — content fades up with a short blur release as it enters the viewport.
-   Framer Motion `whileInView` with `once: true`.
+2. **Scroll reveal** — content fades up 10px as it enters the viewport: opacity + translateY only
+   (**no `filter: blur`**: a fast scroll showed smeared sections), 250ms, delay capped at 100ms.
+   Framer Motion `whileInView` with `once: true` and `margin: "0px 0px -10% 0px"` (Motion passes it to
+   IntersectionObserver as `rootMargin`; a negative bottom margin shrinks the root, so it fires slightly
+   *later* than 0, not earlier). **The hero is never wrapped in `<Reveal>`**: the hidden start state is
+   in the static HTML and only hydration lifts it, so anything above the fold would stay blank until the
+   JS bundle ran (measured: 0 opacity indefinitely with the bundles blocked, ~1.1s with them running).
+   Under `prefers-reduced-motion` `[data-reveal]` is forced visible with no transition.
 3. **Hero decode** — the name scrambles into place once on load. One moment only, not repeated.
    Implementation (`DecodeText.tsx`): the final name is server-rendered (static HTML, no-JS,
    crawlers); after hydration it scrambles for ~700ms by writing the text node directly. A
@@ -274,12 +282,15 @@ modal tags both derive from it — never maintain a second mapping.
 - Label mismatches are solved with `matches`, never by mutating `tech`. Example: the
   `GA4 & GTM` skill has `matches: ["GA4", "GTM"]`, and VOH keeps `GA4` and `GTM` as two tags.
 - `Git / GitFlow` and `CI/CD` are practices, not stack, and are **never** added to any
-  project's `tech`. Their chips have no bubble, like Redis, SQL Server, MongoDB, Cursor and
-  Claude CLI.
+  project's `tech`. Their chips have no bubble, so they are the only skills with no count. Every
+  other skill must be used by at least one project: a skill with an empty `projectIds` is removed
+  (ExpressJS, Redis, SQL Server, MongoDB, Cursor and Claude CLI were).
 
-Nine projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `analyrics`, `metrics-work-logger`,
+Eight projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `analyrics`,
 `multishare-landing`, `acamar-patent-api`, `space1`, `evebox`, `discovery-app`. (Analyrics moved up from sixth to third, owner-approved:
-it is the one project with public repositories.)
+it is the one project with public repositories.) A ninth, `metrics-work-logger` (internal QC time-logger,
+after Analyrics), is written but **commented out** in `portfolio.ts`, together with its Nam Viet bullet and
+its id in `EXPERIENCE[nam-viet].projectIds`; un-comment all three to restore it.
 
 **CV button.** `CV_URL` in `portfolio.ts` is the Google Drive link to the CV. It feeds the hero `CvButton` (tertiary,
 dashed outline that turns solid sea on hover) and the `cv` contact card. While it is `""` both render without an
@@ -348,16 +359,14 @@ candidate competing for the same tab slot, for the sake of clients that request
 ## Open TODOs
 
 - Covers: the current images look like illustrative mockups (brand names such as "crisp" and "cinebook", invented figures, garbled filler text), not captures of the real products. Swap in real screenshots when available; the owner will supply them. The proposed Backlinks data-flow diagram cover is still an option.
-- `metrics-work-logger` has no cover file yet: supply a 920×460 WebP at `public/images/metrics-work-logger.webp`
-  (the glyph shows until then). Its `org` ("Nam Viet — internal tool") and title are also unconfirmed.
+- `metrics-work-logger` (hidden, see Data) has no cover file yet: before restoring it, supply a 920×460 WebP at
+  `public/images/metrics-work-logger.webp`. Its `org` ("Nam Viet — internal tool") and title are also unconfirmed.
 - `CV_URL` (`src/data/portfolio.ts`) is set to the Google Drive CV. Check the file stays shared as "anyone with the link".
 - The GitHub and LinkedIn URLs are confirmed final; the contact cards and JSON-LD `sameAs` both
   derive from the same constants. `SITE_URL` is final (`https://dat-dev-portfolio-five.vercel.app`; `public/og.png`
   prints it, so re-run `node tasks/og/render.mjs` if it ever changes). Still marked `TODO`: the school projects' repo
   links — EveBox and Discovery each carry two placeholder entries (Frontend, Backend) whose labels
   and URLs still need confirming.
-- The Multishare tech stack is an assumption (Next.js / TypeScript / Tailwind / i18n) and
-  needs confirming against the real repo.
 
 ## Working conventions
 

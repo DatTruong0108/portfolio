@@ -115,7 +115,7 @@ export const HERO = {
   name: "Truong Tan Dat",
   // U+00A0 (no-break space) before the dash, so text-wrap: balance never starts a line with "—".
   lead: "I build web products end to end\u00A0— from the API to the last pixel.",
-  body: "More than a year across frontend and backend: Go and Node services that move millions of records, React and Next.js interfaces that stay fast under them. Lately I ship AI-assisted features for a national news site — embeddable widgets, streaming answer pages, and the measurement stack that proves they work.",
+  body: "Two years across frontend and backend: Go and Node services that move millions of records, React and Next.js interfaces that stay fast under them. Lately I ship AI-assisted features for a national news site — embeddable widgets, streaming answer pages, and the measurement stack that proves they work.",
   quote: "\"An engine moves a car. A reason moves a man.\"",
   quoteCaption: "after the Vietnamese saying — \"Xe hơn nhau ở động cơ, con người hơn nhau ở động lực\"",
   primaryCta: { label: "See the work", href: "#projects" },
@@ -272,6 +272,8 @@ export const PROJECTS: Project[] = [
       live: "https://analyrics-tora.vercel.app/",
     },
   },
+  /* HIDDEN for now (to be restored): the whole `metrics-work-logger` project. Un-comment this block,
+     the Nam Viet bullet and its id in EXPERIENCE[].projectIds to bring it back.
   {
     id: "metrics-work-logger",
     title: "Daily Metrics Work Logger",
@@ -324,6 +326,7 @@ export const PROJECTS: Project[] = [
     // TODO: no screenshot yet (glyph shows until the file exists). Supply a 920×460 WebP at this path.
     cover: { src: "/images/metrics-work-logger.webp", alt: "Daily metrics work logger: task picker with a running timer, a paginated history table and an audit trail of edits" },
   },
+  */
   {
     id: "multishare-landing",
     title: "Multishare Landing Site",
@@ -347,8 +350,7 @@ export const PROJECTS: Project[] = [
       "Insights: tabs for Blog and Case Studies, filtering articles by their linked case study, the article list and the article detail page.",
       "Our Company: hero layout and the page template.",
     ],
-    // TODO: stack is an assumption; confirm against the real repo (see CLAUDE.md).
-    tech: ["Next.js", "React", "React Query", "TypeScript", "Tailwind CSS", "i18n", "JavaScript"],
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "i18n", "JavaScript"],
     cover: { src: "/images/multishare.webp", alt: "Multishare homepage hero: headline on data and AI business models, language switch and the Explore Solutions button" },
     links: { live: "https://ms-website-prod.vercel.app/" },
   },
@@ -483,10 +485,11 @@ export const EXPERIENCE: Experience[] = [
     bullets: [
       "Own the VOH AI question widget end to end — embed script, answer page, editor console, API, automation and the GA4/GTM measurement stack.",
       "Built and run, solo, an internal platform for the SEO and media teams: a daily backlink-tracking dashboard fed from Google Sheets, and a real-time duty roster for a 24/7 on-call rotation.",
-      "Built, solo, an internal daily metrics work logger for a QC team: a server-authoritative timer, one entry per person, task and day, and a full audit trail, with deny-all row-level security as a backstop.",
+      // HIDDEN with the metrics-work-logger project (to be restored):
+      // "Built, solo, an internal daily metrics work logger for a QC team: a server-authoritative timer, one entry per person, task and day, and a full audit trail, with deny-all row-level security as a backstop.",
       "Built the Multishare marketing site across five page groups, bilingual, and handed it to the owning team.",
     ],
-    projectIds: ["voh-ai-widget", "backlinks-duty-platform", "metrics-work-logger", "multishare-landing"],
+    projectIds: ["voh-ai-widget", "backlinks-duty-platform", /* "metrics-work-logger", */ "multishare-landing"],
   },
   {
     id: "acamar-ai",
@@ -526,7 +529,8 @@ export const SKILL_GROUPS: { id: SkillGroup; label: string }[] = [
 ];
 
 // "Git / GitFlow" and "CI/CD" are practices, not stack, so no project lists them
-// in `tech` and they have no bubble — same as Redis, Cursor, etc.
+// in `tech` and they have no bubble, so they are the only skills with no count. Every other
+// skill must be used by at least one project's `tech`.
 const SKILL_DEFINITIONS: Omit<Skill, "projectIds">[] = [
   { id: "typescript", label: "TypeScript", group: "language" },
   { id: "javascript", label: "JavaScript", group: "language" },
@@ -543,17 +547,13 @@ const SKILL_DEFINITIONS: Omit<Skill, "projectIds">[] = [
   { id: "llm-gemini", label: "LLM & Gemini", group: "backend", matches: ["LLM", "Gemini"] },
   { id: "nodejs", label: "Node.js", group: "backend" },
   { id: "nestjs", label: "NestJS", group: "backend" },
-  { id: "expressjs", label: "ExpressJS", group: "backend" },
   { id: "rest-api", label: "REST API", group: "backend" },
   { id: "grpc", label: "gRPC", group: "backend" },
   { id: "kafka", label: "Kafka", group: "backend" },
   { id: "microservices", label: "Microservices", group: "backend" },
-  { id: "redis", label: "Redis", group: "backend" },
   { id: "postgresql", label: "PostgreSQL", group: "data" },
   { id: "supabase", label: "Supabase", group: "data" },
   { id: "mysql", label: "MySQL", group: "data" },
-  { id: "sql-server", label: "SQL Server", group: "data" },
-  { id: "mongodb", label: "MongoDB", group: "data" },
   { id: "cassandra", label: "Cassandra", group: "data" },
   { id: "elasticsearch", label: "Elasticsearch", group: "data" },
   { id: "git-gitflow", label: "Git / GitFlow", group: "ops" },
@@ -561,8 +561,6 @@ const SKILL_DEFINITIONS: Omit<Skill, "projectIds">[] = [
   { id: "ci-cd", label: "CI/CD", group: "ops" },
   { id: "jest-vitest", label: "Jest / Vitest", group: "ops", matches: ["Jest", "Vitest"] },
   { id: "ga4-gtm", label: "GA4 & GTM", group: "ops", matches: ["GA4", "GTM"] },
-  { id: "cursor", label: "Cursor", group: "ops" },
-  { id: "claude-cli", label: "Claude CLI", group: "ops" },
 ];
 
 export const SKILLS: Skill[] = SKILL_DEFINITIONS.map((skill) => {
