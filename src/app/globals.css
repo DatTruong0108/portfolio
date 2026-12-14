@@ -109,7 +109,7 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* Interface that only makes sense once JavaScript runs (carousel controls, hints). */
+/* Interface that only makes sense once JavaScript runs (theme toggle, hints, "open details"). */
 html:not([data-js]) .js-only {
   display: none;
 }
@@ -279,48 +279,8 @@ body {
   box-shadow: 0 0 12px 6px var(--card-copy);
 }
 
-/* ---------- projects rail (static: native scroll + snap until the carousel lands) ---------- */
-.rail {
-  display: flex;
-  gap: 1.25rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
-  /* Room for the light-theme hover lift and shadow, which the scroll container would
-     otherwise clip. Negative margins cancel it, so cards stay aligned with the heading. */
-  padding: 0.75rem 1.25rem 2.25rem;
-  margin: -0.25rem -1.25rem -1.75rem;
-  scroll-padding-inline: 1.25rem;
-  position: relative; /* slides' offsetLeft is measured against the rail */
-}
-
-/* With JavaScript: drag replaces the scrollbar; buttons, dots and arrow keys remain. */
-html[data-js] .rail {
-  scrollbar-width: none;
-}
-
-html[data-js] .rail::-webkit-scrollbar {
-  display: none;
-}
-
-@media (pointer: fine) {
-  html[data-js] .rail {
-    cursor: grab;
-  }
-}
-
-.rail[data-dragging] {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  scroll-behavior: auto;
-}
-
-.rail[data-dragging] * {
-  user-select: none;
-}
-
-/* The title button stretches over the whole card, so any click on the card opens it. */
+/* ---------- project cards and "Also built" rows ---------- */
+/* The title button stretches over the whole card or row, so any click on it opens it. */
 .card-open::after {
   content: "";
   position: absolute;
@@ -332,7 +292,7 @@ html[data-js] .rail::-webkit-scrollbar {
   outline: none;
 }
 
-/* Inset ring: the rail's overflow would clip an outline drawn outside the card. */
+/* Inset ring: keeps the focus state inside the card or row, clear of its neighbours. */
 .card-glow:has(.card-open:focus-visible) {
   outline: 2px solid var(--leaf);
   outline-offset: -2px;
@@ -356,18 +316,6 @@ html[data-theme="light"] .project-card:has(.card-open:focus-visible) {
   border-color: var(--sea);
   box-shadow: var(--material-highlight), 0 8px 28px rgba(31, 125, 147, 0.18);
   transform: translateY(-3px);
-}
-
-.slide {
-  flex: 0 0 auto;
-  width: min(86vw, 460px);
-  scroll-snap-align: center;
-}
-
-@media (min-width: 1024px) {
-  .slide {
-    width: 460px;
-  }
 }
 
 .cover {
@@ -428,23 +376,25 @@ html[data-theme="light"] .project-card:has(.card-open:focus-visible) {
   mask-image: linear-gradient(to bottom, #000 65%, transparent);
 }
 
-/* lg+: intro and CTAs on the left, the quote as a pull-quote on the right, bottom-aligned
-   with the intro. DOM (reading) order stays intro, quote, CTAs. */
+/* lg+: one full-width column. Intro, then the CTAs, then the proof list across the whole
+   container. DOM (reading) order stays intro, proof, CTAs; the CTAs are the only focusable
+   part, so moving the proof list below them visually changes no tab order. */
 @media (min-width: 64rem) {
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "intro quote"
-      "ctas .";
-    column-gap: clamp(3rem, 6vw, 6rem);
-    align-items: end;
+      "intro"
+      "ctas"
+      "proof";
   }
 }
 
-/* Editorial pull-quote: a leaf rule, no box. .copy-surface (applied with it) still sits
-   behind the text so the glow passes behind it. */
-.pull-quote {
+/* Editorial pull-quote (now the first thing in About) and the hero proof list share one
+   look: a leaf rule, no box. .copy-surface (applied with it) still sits behind the text so
+   the glow passes behind it. */
+.pull-quote,
+.hero-proof {
   border-left: 2px solid var(--leaf);
   border-radius: 0;
   padding: 0.25rem 0 0.25rem 1.5rem;
@@ -715,6 +665,11 @@ html[data-js] .hero-caret:not([data-ready]) {
 .timeline-node[data-current="false"] {
   background: var(--bg-base);
   border: 2px solid var(--leaf);
+}
+
+/* Study entries (the graduation project) sit lighter than jobs: a muted ring, not the leaf one. */
+.timeline-node[data-kind="study"] {
+  border-color: var(--text-muted);
 }
 
 /* Header: no bottom border at the very top of the page (JS only; without JS it stays). */

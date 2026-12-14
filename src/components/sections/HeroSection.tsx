@@ -14,7 +14,7 @@ export function HeroSection() {
             Tracking tightens only from md: at the smallest size Consolas keeps 1px of air at -0.04em. */}
         <h1
           aria-label={HERO.name}
-          className="text-display leading-[0.95] font-bold tracking-[-0.025em] text-balance text-ink md:tracking-[-0.04em]"
+          className="text-display leading-[0.95] font-bold tracking-tight text-balance text-ink md:tracking-[-0.04em]"
         >
           <DecodeText text={HERO.name} caretClassName="hero-caret" />
         </h1>
@@ -25,11 +25,17 @@ export function HeroSection() {
             <p className="copy-surface text-body text-ink-muted">{HERO.body}</p>
           </div>
 
-          <div className="mt-10 [grid-area:quote] lg:mt-0">
-            <figure className="copy-surface pull-quote max-w-[56ch]">
-              <blockquote className="text-lg leading-relaxed text-ink">{HERO.quote}</blockquote>
-              <figcaption className="mt-3 text-xs leading-relaxed text-ink-muted">{HERO.quoteCaption}</figcaption>
-            </figure>
+          {/* Evidence first, availability last: the status line is set apart by a dashed rule and
+              a muted colour because it is a condition, not an achievement. */}
+          <div className="mt-10 [grid-area:proof] lg:mt-12">
+            <ul role="list" className="copy-surface hero-proof text-body">
+              {HERO.proof.map((line) => (
+                <li key={line} className="py-2 text-balance text-ink first:pt-0">
+                  {line}
+                </li>
+              ))}
+              <li className="mt-2 border-t border-dashed border-line pt-4 text-sm text-balance text-ink-muted">{HERO.status}</li>
+            </ul>
           </div>
 
           <div className="mt-11 flex flex-wrap items-center gap-3 [grid-area:ctas] lg:mt-10">
