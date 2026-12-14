@@ -33,8 +33,7 @@ Hard constraints:
 - Static export: no route handlers, no server actions, no `next/headers`. Anything dynamic
   must run on the client.
 - No external UI kit. Components are written in this repo. The one exception is **icons**:
-  every icon comes from `lucide-react` (`Menu`, `X`, `Sun`, `Moon`, `ChevronLeft`,
-  `ChevronRight`), imported by name so the rest of the set is tree-shaken out. Do not
+  every icon comes from `lucide-react` (`Menu`, `X`, `Sun`, `Moon`, `ChevronDown`, `FileText`, `ExternalLink`), imported by name so the rest of the set is tree-shaken out. Do not
   hand-write an inline `<svg>` icon; if lucide has no fitting glyph, say so rather than
   mixing families. Pass `strokeWidth={1.6}` (lucide defaults to 2, which is too heavy beside
   the hairlines and mono type) and size with `className="h-4 w-4"`.
@@ -85,7 +84,9 @@ accents, no pure white on dark.
 
 **Typography:** `Consolas, "JetBrains Mono", "Courier New", ui-monospace, monospace` for
 everything. One family only. JetBrains Mono is loaded through `next/font/google` as the
-cross-platform fallback, since Consolas only exists on Windows.
+cross-platform fallback, since Consolas only exists on Windows. A sans face (Inter) for the long
+paragraphs was tried and dropped by the owner: two families made the page feel inconsistent. Do
+not reintroduce one.
 
 Scale: name `clamp(2.4rem, 9vw, 7rem)` (lower bound keeps the name on one line at 360px+ in
 JetBrains Mono, which is wider than Consolas) · section heading `clamp(1.7rem, 4vw, 2.6rem)` ·
@@ -100,9 +101,10 @@ browser font-size setting.
 hero), Projects `lg/lg` on the full-bleed `.projects-plate` band (the centrepiece), Experience
 `md/sm`, Skills `sm/md`, Contact `xl` above (the closing pause).
 
-**Hero.** At `lg`+ `.hero-grid` stacks intro + CTAs on the left and puts the proof list on the
-right, spanning both rows and top-aligned (`grid-template-rows: auto 1fr`); DOM order stays
-intro → proof → CTAs. The right column is `HERO.proof` (three evidence lines) plus
+**Hero.** At `lg`+ `.hero-grid` is one full-width column: intro, then the CTAs, then the proof list
+across the whole container (no `max-w` on it; the owner wanted it edge to edge). DOM order stays
+intro → proof → CTAs; the CTAs are the only focusable part, so the visual swap changes no tab
+order. The list is `HERO.proof` (three evidence lines) plus
 `HERO.status` (availability), a `<ul role="list">` (`.hero-proof`: leaf rule, `.copy-surface`,
 no box, no blur). The status line is set apart by a dashed rule and a muted colour because it is
 a condition, not an achievement. Keep every line short and keep `HERO.body` from repeating them.
@@ -129,12 +131,11 @@ glow + grain they dropped to 4.31–4.49:1 without it.
 
 **Micro-detail.** Each visible `h2` is preceded by an `aria-hidden` index (`01`–`04`, nav
 order, from `SECTIONS` — never typed by hand) and its hairline ends in a node. The left rail
-index is a track with a sliding marker; only the current label shows. Carousel dots are 44px
-buttons (`aria-current` on the active one) with a `02 / 06` counter; the dot group is `min-w-0 flex-wrap`, so on a phone
-(nine dots = 396px > a 335px row at 375px) it wraps onto a second row instead of widening the page. Never let it shrink the
-44px buttons. The current role
+index is a track with a sliding marker; only the current label shows. The current role
 (`isCurrentRole`: period ends "Present") has a filled timeline node with a halo; past roles are
-hollow. The header's bottom border is hidden at the very top of the page (JS only). Mono group
+hollow. An entry with `kind: "study"` (the graduation project) is drawn lighter: muted text and a
+muted ring. Entry periods may overlap (the study entry deliberately overlaps MCV Complex): the
+timeline is a list in array order, so never clip or sort dates to "fix" an overlap. The header's bottom border is hidden at the very top of the page (JS only). Mono group
 labels use `.mono-label` (0.04em tracking, lowercase).
 
 **Touch targets.** Every link and button has at least a 44×44px hit area: icon buttons are
@@ -167,7 +168,7 @@ These are the reason the page is memorable. Keep all of them when porting.
    sea .10; light: white .75 → .35). On white light-theme cards it is effectively invisible,
    so light-theme project cards express hover/focus as **elevation** instead (`.project-card`:
    `0 8px 28px rgba(31,125,147,.18)`, border → `--sea`, 3px lift; no lift under reduced
-   motion). The rail's padding/negative margin exists so that shadow is not clipped.
+   motion).
 2. **Scroll reveal** — content fades up 10px as it enters the viewport: opacity + translateY only
    (**no `filter: blur`**: a fast scroll showed smeared sections), 250ms, delay capped at 100ms.
    Framer Motion `whileInView` with `once: true` and `margin: "0px 0px -10% 0px"` (Motion passes it to
@@ -182,17 +183,7 @@ These are the reason the page is memorable. Keep all of them when porting.
    module-level flag makes it once per page load (survives re-renders and StrictMode). Same
    length and spaces every frame, so no layout shift; `aria-label` on the `<h1>` keeps the
    accessible name stable. Skipped under reduced motion.
-4. **Project carousel** — pointer drag, arrow keys, prev/next buttons, snap to centre.
-   Do **not** use `setPointerCapture` on the rail: it retargets the follow-up `click` to the
-   rail and the cards stop opening. This bug has already been hit once.
-   Implementation (`ProjectCarousel.tsx`): document-level `pointermove`/`pointerup`, a 6px
-   drag-vs-click threshold, and a capture-phase `click` listener on the rail that swallows
-   the click trailing a drag. Mouse/pen only; touch keeps native scroll + snap. The centred
-   index is end-aware: scroll start = first card, scroll end = last card (neither can ever
-   reach the centre). Arrow keys browse when the rail is focused or the section straddles
-   the viewport middle, never while a dialog is open. Each card's title is a
-   `<button data-open>` whose `::after` covers the card.
-5. **Project modal** — backdrop blur, Esc to close, focus trap, focus returned on close.
+4. **Project modal** — backdrop blur, Esc to close, focus trap, focus returned on close.
    Company projects keep their source private and show a note saying so (a repo listed on one is a public write-up, flagged as such); personal and school ones show one button per
    entry in `links.repos`, so a project split across several repos lists them all.
    Implementation (`ProjectModal.tsx`): opened by document-level delegation on any
@@ -201,7 +192,7 @@ These are the reason the page is memorable. Keep all of them when porting.
    bubble returns focus to its chip). Portalled to `<body>`;
    while open the rest of `<body>` is `inert` and `<html>` has `overflow: hidden`
    (`scrollbar-gutter: stable` prevents a layout shift).
-6. **Skill bubbles** — hovering a skill floats up the projects that used it; clicking a
+5. **Skill bubbles** — hovering a skill floats up the projects that used it; clicking a
    bubble opens that project's modal.
    Implementation (`SkillCloud.tsx` around server-rendered chips): mouse/pen hover or focus
    shows; a click only ever opens (touch has no hover, and a toggle would close what hover just
@@ -211,7 +202,7 @@ These are the reason the page is memorable. Keep all of them when porting.
    below the header, else below, flipped up if below leaves the viewport; when neither side
    fits, the roomier side clamped into the viewport. Always clamped horizontally to the
    cloud. Skills with no projects render as plain, unfocusable chips.
-7. **Theme toggle** — dark is the default. The choice is stored in `localStorage["theme"]`
+6. **Theme toggle** — dark is the default. The choice is stored in `localStorage["theme"]`
    and applied by the inline pre-paint script in `layout.tsx` (no flash; works even if every
    JS bundle fails). `ThemeToggle` reads the live `data-theme` via `useSyncExternalStore`.
    **Switch transition (280ms ease).** `ThemeToggle` adds `.theme-switching` to `<html>` for the
@@ -229,9 +220,8 @@ These are the reason the page is memorable. Keep all of them when porting.
 transitions, the bubble pop, the chip and card lifts, and smooth scrolling. Keyboard focus is
 always visible.
 
-No-JS rule: UI that only works with JavaScript (carousel buttons, dots, interaction hints,
-"open details") carries the `js-only` class, hidden until the pre-paint script sets
-`html[data-js]`. The rail itself stays a focusable, natively scrollable list.
+No-JS rule: UI that only works with JavaScript (interaction hints, "open details") carries the `js-only` class, hidden until the pre-paint script sets
+`html[data-js]`.
 
 ## Architecture
 
@@ -240,7 +230,7 @@ Server Components (default — keep content crawlable):
 of the projects and skills sections.
 
 Client Components (`"use client"`):
-`Header` (scroll spy, mobile menu), `CursorSpotlight`, `Reveal`, `ProjectCarousel`,
+`Header` (scroll spy, mobile menu), `CursorSpotlight`, `Reveal`,
 `ProjectModal`, `SkillCloud`, `ThemeToggle`.
 
 Pattern: Server Components pass `children` into `<Reveal>` rather than the whole section
@@ -259,6 +249,7 @@ export interface Project {
   title: string;
   org: string;
   kind: ProjectKind;          // "company" hides the repository links
+  featured?: boolean;         // a card in the featured grid; array order is display order
   period: string;
   role: string;
   tagline: string;
@@ -278,7 +269,7 @@ export interface Skill {
   projectIds: string[];       // derived from tech at module load, never hand-written
 }
 export type SkillGroup = "language" | "frontend" | "backend" | "data" | "ops";
-export interface Experience { id: string; company: string; role: string; period: string; summary: string; bullets: string[]; projectIds: string[]; }
+export interface Experience { id: string; company: string; role: string; period: string; kind?: "work" | "study"; summary: string; bullets: string[]; projectIds: string[]; }
 ```
 
 **Writing `stats` and `highlights`.** Impact over activity: never a commit, file, migration or PR
@@ -297,7 +288,8 @@ count (vanity metrics read as junior).
 - Punctuation: ` | ` in the site title (`SITE.title`, the OG alt and `FOOTER.credit` stay in
   step), ` · ` in `org`, `:` in project titles, commas, colons and full stops inside sentences.
   The em dashes left on purpose: `HERO.lead` and the quote caption (signed-off copy), the stat
-  "Public code — frontend and backend" (verbatim), code comments, and the hidden block.
+  "Public code — frontend and backend" (verbatim), the English line under About "languages"
+  (verbatim) and code comments.
 
 The skill ↔ project relationship is declared once, in `tech`. The skill bubbles and the
 modal tags both derive from it — never maintain a second mapping.
@@ -317,11 +309,19 @@ modal tags both derive from it — never maintain a second mapping.
   other skill must be used by at least one project: a skill with an empty `projectIds` is removed
   (ExpressJS, Redis, SQL Server, MongoDB, Cursor and Claude CLI were).
 
-Eight projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `analyrics`,
-`multishare-landing`, `acamar-patent-api`, `space1`, `evebox`, `discovery-app`. (Analyrics moved up from sixth to third, owner-approved:
-it is the one project with public repositories.) A ninth, `metrics-work-logger` (internal QC time-logger,
-after Analyrics), is written but **commented out** in `portfolio.ts`, together with its Nam Viet bullet and
-its id in `EXPERIENCE[nam-viet].projectIds`; un-comment all three to restore it.
+**Projects section.** There is no carousel: readers scan vertically, so anything behind a
+horizontal drag mostly goes unseen. Projects with `featured: true` are cards in a 2-column grid
+from `md` (1 column below); the rest are one-line rows under "Also built" (title, organisation,
+years from `formatProjectYears(period)`, never a second date). Cards and rows open the modal
+through the same `data-open` delegation, and the keyboard focus state is the inset leaf outline on
+`.card-glow:has(.card-open:focus-visible)`. Array order is the display order.
+
+Nine projects, in display order. Featured, in the owner's order: `analyrics` (the only one with
+both public code and a running demo), `backlinks-duty-platform`, `voh-ai-widget`, `evebox` (the only
+teamwork evidence in the lead group, balancing the solo projects) and `acamar-patent-api`. Under
+"Also built": `metrics-work-logger` (internal QC time-logger, restored; it leads the rows because it
+sits first after the featured group), `multishare-landing`, `space1`, `discovery-app`. Do not
+reorder the featured five without the owner.
 
 **CV button.** `CV_URL` in `portfolio.ts` is the Google Drive link to the CV. It feeds the hero `CvButton` (tertiary,
 dashed outline that turns solid sea on hover) and the `cv` contact card. While it is `""` both render without an
@@ -334,8 +334,8 @@ No phone number is published on the page (removed by the owner); do not add one 
 - `next.config.ts` sets `images: { unoptimized: true }`. **Trade-off:** static export has no
   image-optimisation server, so `next/image` serves files as-is — no resizing, no `srcset`,
   no WebP/AVIF conversion, and the `sizes` prop is dropped from the HTML. Every image must be
-  shipped pre-sized and pre-compressed. For covers: export at 920×460 (2× the 460px card,
-  2:1), WebP or well-compressed JPEG, and name the file with its real extension
+  shipped pre-sized and pre-compressed. For covers: export at 920×460 (2:1; the card is up to ~534px wide in the two-column grid and up to
+  ~700px in one column, so 920px is about 1.7× and 1.3×: a known trade-off), WebP or well-compressed JPEG, and name the file with its real extension
   (an earlier placeholder, `test.png`, was actually a JPEG).
 - Project covers: `cover` is required on every project and each project has its **own**
   entry (each a 920×460 WebP in `public/images/`). The alt
@@ -344,7 +344,7 @@ No phone number is published on the page (removed by the owner); do not add one 
 - Covers render through `CoverImage` (client: removes itself on error so the glyph fallback
   shows instead of a broken-image icon) inside a fixed `aspect-[2/1]` box with
   `object-cover`, so any screenshot size is cropped, never reflows the card. `sizes` is
-  `(min-width: 535px) 460px, 86vw` (the card is `min(86vw, 460px)`). The first card is
+  `(min-width: 768px) 560px, 100vw` (one column below `md`, two from it). The first card is
   `loading="eager"` + `fetchPriority="high"` (Next 16 deprecated `priority`; `preload` is for
   the LCP element, which is the hero name); the rest are lazy.
 - Stacking inside `.cover`: glyph < image < scanlines (`::after`, z 1) < badge (z 2). The
@@ -390,16 +390,12 @@ candidate competing for the same tab slot, for the sake of clients that request
 ## Open TODOs
 
 - Covers: the current images look like illustrative mockups (brand names such as "crisp" and "cinebook", invented figures, garbled filler text), not captures of the real products. Swap in real screenshots when available; the owner will supply them. The proposed Backlinks data-flow diagram cover is still an option.
-- `metrics-work-logger` (hidden, see Data) has no cover file yet: before restoring it, supply a 920×460 WebP at
-  `public/images/metrics-work-logger.webp`. Its `org` ("Nam Viet — internal tool") and title are also unconfirmed.
-- Hero proof line 3, "Two internal platforms built solo, both in production": only one solo platform
-  (Backlinks and Duty) is visible while `metrics-work-logger` is hidden. Restore that project
-  (it needs a cover) or reword the line.
 - Highlights: Voh, Analyrics, Multishare, Acamar, Space1, EveBox and Discovery have no real
   "human" bullet and most have a thin "problem" half in bullet 1, because the data holds none. The
-  owner will supply them; do not invent. Backlinks is the only project that already has one.
-- `metrics-work-logger` (hidden) still has its old 11 highlights and two vanity stats (`~60 Vitest
-  files`, `118 commits`); condense it to the rules above before restoring it.
+  owner will supply them; do not invent. Backlinks and `metrics-work-logger` already have one.
+- `metrics-work-logger`: its "nearly all of the hosting credits came from deploys" claim is the
+  owner's wording (the source said 98%; the owner asked for no figure). Its original cover (1774×887)
+  is kept in `docs/cover-originals/`.
 - `CV_URL` (`src/data/portfolio.ts`) is set to the Google Drive CV. Check the file stays shared as "anyone with the link".
 - The GitHub and LinkedIn URLs are confirmed final; the contact cards and JSON-LD `sameAs` both
   derive from the same constants. `SITE_URL` is final (`https://dat-dev-portfolio-five.vercel.app`; `public/og.png`

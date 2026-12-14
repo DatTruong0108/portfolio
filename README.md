@@ -53,7 +53,7 @@ src/
     icon.svg          favicon source (the ~ mark); PNGs beside it are generated
   components/
     sections/         Hero, About, Projects, Experience, Skills, Contact
-    *.tsx             Header, Reveal, ProjectCarousel, ProjectModal, SkillCloud,
+    *.tsx             Header, Reveal, ProjectModal, SkillCloud,
                       ThemeToggle, CursorSpotlight, DecodeText, CoverImage, …
   data/portfolio.ts   all site content
 docs/                 the signed-off prototype, CV and source documents
@@ -80,12 +80,10 @@ These are the reason the page is memorable, and the part most worth reading the 
    terminal caret. Server-rendered first, so no-JS and crawlers see the real name.
 3. **Scroll reveal** — content fades up 10px (opacity + translate, no blur, 250ms) as it enters the
    viewport. The hero is never revealed: it is readable at first paint, before any JavaScript.
-4. **Project carousel** — pointer drag, arrow keys, prev/next, snap to centre; touch keeps
-   native scrolling.
-5. **Project modal** — focus trap, Esc to close, focus returned, the rest of the page `inert`.
-6. **Skill bubbles** — hovering a skill floats up the projects that used it; clicking one opens
+4. **Project modal** — focus trap, Esc to close, focus returned, the rest of the page `inert`.
+5. **Skill bubbles** — hovering a skill floats up the projects that used it; clicking one opens
    that project.
-7. **Theme toggle** — applied before first paint from `localStorage`, so there is no flash. The
+6. **Theme toggle** — applied before first paint from `localStorage`, so there is no flash. The
    switch animates the tokens themselves on `<html>`, so every layer moves in lockstep.
 
 All of them are disabled or reduced under `prefers-reduced-motion`, keyboard focus is always
