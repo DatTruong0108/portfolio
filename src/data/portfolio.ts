@@ -85,16 +85,16 @@ export const SITE = {
   name: "Truong Tan Dat",
   handle: "truong-tan-dat",
   jobTitle: "Fullstack Developer",
-  title: "Truong Tan Dat — Fullstack Developer",
+  title: "Truong Tan Dat | Fullstack Developer",
   description:
-    "Fullstack developer in Ho Chi Minh City. I build web products end to end — from Go and Node APIs, data pipelines and real-time features to the last pixel of the interface.",
+    "Fullstack developer in Ho Chi Minh City. I build web products end to end, from Go and Node APIs, data pipelines and real-time features to the last pixel of the interface.",
   locality: "Ho Chi Minh City",
   countryCode: "VN",
   email: "dattantruong.work@gmail.com",
   university: "University of Science, VNU-HCM",
   // public/og.png is rendered from tasks/og/og.html by `node tasks/og/render.mjs`; it prints
   // SITE_URL, so re-run it whenever SITE_URL changes.
-  ogImage: { url: "/og.png", width: 1200, height: 630, alt: "Truong Tan Dat — Fullstack Developer" },
+  ogImage: { url: "/og.png", width: 1200, height: 630, alt: "Truong Tan Dat | Fullstack Developer" },
   sameAs: [GITHUB_URL, LINKEDIN_URL],
 } as const;
 
@@ -111,13 +111,19 @@ export const SECTIONS: { id: SectionId; label: string }[] = [
    Hero
    ============================================================ */
 export const HERO = {
-  eyebrow: "// fullstack developer — Ho Chi Minh City",
+  eyebrow: "// fullstack developer · Ho Chi Minh City",
   name: "Truong Tan Dat",
   // U+00A0 (no-break space) before the dash, so text-wrap: balance never starts a line with "—".
   lead: "I build web products end to end\u00A0— from the API to the last pixel.",
-  body: "Two years across frontend and backend: Go and Node services that move millions of records, React and Next.js interfaces that stay fast under them. Lately I ship AI-assisted features for a national news site — embeddable widgets, streaming answer pages, and the measurement stack that proves they work.",
-  quote: "\"An engine moves a car. A reason moves a man.\"",
-  quoteCaption: "after the Vietnamese saying — \"Xe hơn nhau ở động cơ, con người hơn nhau ở động lực\"",
+  body: "Go and Node services that move millions of records, React and Next.js interfaces that stay fast under them, and lately AI-assisted features: embeddable widgets, streaming answer pages, and the measurement stack that proves they work.",
+  // Right column, in this order. The first three are evidence; `status` is availability, so it is
+  // set apart from them in HeroSection. Keep all four short: they must not repeat `body`.
+  proof: [
+    "Two years\u00A0· fullstack, frontend-leaning\u00A0· Ho Chi Minh City",
+    "AI Q&A widget live on 100+ articles of a national news site",
+    "Two internal platforms built solo, both in production",
+  ],
+  status: "Open to remote (GMT+7) and on-site roles in Vietnam",
   primaryCta: { label: "See the work", href: "#projects" },
   secondaryCta: { label: "Get in touch", href: "#contact" },
 };
@@ -125,32 +131,34 @@ export const HERO = {
 /* ============================================================
    About
    ============================================================ */
-export const ABOUT: { paragraphs: string[]; facts: AboutFact[] } = {
+export const ABOUT: { quote: string; quoteCaption: string; paragraphs: string[]; facts: AboutFact[] } = {
+  quote: "\"An engine moves a car. A reason moves a man.\"",
+  quoteCaption: "after the Vietnamese saying — \"Xe hơn nhau ở động cơ, con người hơn nhau ở động lực\"",
   paragraphs: [
-    "Fullstack developer with a Software Engineering background, happiest building web applications that stay fast and pleasant to use as they grow. Most of my work is React, Next.js and TypeScript sitting right against the API — and increasingly, writing that API as well.",
+    "Fullstack developer with a Software Engineering background, happiest building web applications that stay fast and pleasant to use as they grow. Most of my work is React, Next.js and TypeScript sitting right against the API, and increasingly writing that API as well.",
     "On the backend I work in Node.js and NestJS over PostgreSQL, and in Go over MySQL with Kafka when the pipeline gets heavy. Data and real-time work is a thread through it: Cassandra and Elasticsearch behind dashboards that read millions of records, a Supabase and Postgres platform that turns Google Sheets into daily dashboards, and a live duty roster kept consistent with row-level security and realtime updates. I have also set up CI/CD on GitHub Actions for both university and production projects.",
     "AI is part of how I build now, in both directions. Claude and Gemini are in my daily loop for refactors, tests and finding my way around unfamiliar code. And I ship AI features for end users: an LLM enrichment layer over patent search, an OpenAI assistant service, and an embeddable question widget now running on a national news site.",
-    "I value clean code, reusable components and the habits that keep a codebase honest — code review, GitFlow, small pull requests. Looking to keep growing in product-driven teams, especially around AI or fintech.",
+    "I value clean code, reusable components and the habits that keep a codebase honest: code review, GitFlow, small pull requests. Looking to keep growing in product-driven teams, especially around AI or fintech.",
   ],
   facts: [
     {
       term: "education",
       primary: "University of Science, VNU-HCM",
       secondary: [
-        "B.Sc. Information Technology — Software Engineering",
+        "B.Sc. Information Technology, Software Engineering",
         "Aug 2021 – Nov 2025 · GPA 8.54 / 10",
       ],
     },
     {
       term: "languages",
-      primary: "Vietnamese — native",
-      secondary: ["English — VSTEP B1, working proficiency"],
+      primary: "Vietnamese, native",
+      secondary: ["English (VSTEP B1, working proficiency)"],
     },
     { term: "based in", primary: "Ho Chi Minh City, Vietnam" },
     {
       term: "recognition",
-      primary: "Top 25 — RMIT Accessibility Design 2023",
-      secondary: ["Top 100 — Shopee Contest 2022"],
+      primary: "Top 25, RMIT Accessibility Design 2023",
+      secondary: ["Top 100, Shopee Contest 2022"],
     },
   ],
 };
@@ -162,27 +170,24 @@ export const PROJECTS: Project[] = [
   {
     id: "voh-ai-widget",
     title: "VOH AI Q&A Widget",
-    org: "Nam Viet — VOH",
+    org: "Nam Viet · VOH",
     kind: "company",
     period: "Jul 2026 – Present",
     role: "Fullstack Developer",
     glyph: "{?}",
     tagline: "An embeddable AI question block that turns the end of a news article into a conversation.",
     stats: [
-      "5 GA4 events, 4 custom dimensions",
+      "Live on 100+ articles, national news site",
+      "Shadow DOM embed, isolated from host CSS",
       "Sports feed synced every 20 minutes",
-      "Shadow DOM embed on a national news site",
     ],
     highlights: [
-      "Shipped a self-contained embed script wrapped in Shadow DOM, so the widget can never collide with the host site's CSS and never costs the article page load time.",
-      "Auto-detects the article id from several sources, and hides itself silently when a piece has no questions or the API fails — no broken gap left in the layout. It also survives client-side navigation on the host Next.js SPA: readers move between articles and the block re-renders without a full reload.",
-      "Built the answer page with a timed streaming reveal (9s ceiling) plus a 'show all' escape hatch, and local history so a revisited answer appears instantly.",
-      "Measurement: 5 GA4 events via GTM — impression, question click, answer view, read depth, back-to-article — with 4 custom dimensions and a cross-check routine to catch data loss.",
-      "Backend: schema for articles, questions, link table and view counters; CDN-cached read API; server-side domain allow-listing; token-protected ingestion with de-duplication.",
-      "Editor console: company-email-only login, article list with sync-now and add-by-URL, question editor with publish/draft toggle, and a sortable view-count table.",
-      "Automation: a GitHub Actions cron pulls the sports feed every 20 minutes through a fault-tolerant RSS parser.",
-      "Fixed-size ad slots and 308 redirects on edited titles keep the page stable and old links alive; internal pages are kept out of search indexes.",
-      "Wrote the embed guide, the editor handbook and the technical report.",
+      "I built an embeddable AI question block that turns the end of a news article into a conversation. It is live on 100+ articles of a national news site, wrapped in Shadow DOM so the host's CSS can't collide with it and the page loads no slower.",
+      "Answers stream in with a 9-second ceiling, and a 'show all' button skips the wait. Revisited answers appear instantly from local history.",
+      "Measurement runs through GTM: 5 GA4 events (impression, question click, answer view, read depth, back-to-article) and 4 custom dimensions, with a cross-check routine to catch data loss.",
+      "Behind the widget: a CDN-cached read API with server-side domain allow-listing, token-protected ingestion with de-duplication, an editor console with company-email-only login, and a GitHub Actions cron that pulls the sports feed every 20 minutes through an RSS parser.",
+      "The block hides itself when a piece has no questions or the API fails.",
+      "The block re-renders as readers move between articles, with no full reload.",
     ],
     tech: ["Next.js", "TypeScript", "Shadow DOM", "REST API", "CDN Cache", "GitHub Actions", "GA4", "GTM", "RSS", "JavaScript"],
     cover: { src: "/images/voh-ai-widget.webp", alt: "AI question block under a sports news article: suggested reader questions and a streaming answer box with a show-all button" },
@@ -190,30 +195,24 @@ export const PROJECTS: Project[] = [
   {
     id: "backlinks-duty-platform",
     title: "Backlink Dashboard & Duty Roster",
-    org: "Nam Viet — internal platform",
+    org: "Nam Viet · internal platform",
     kind: "company",
-    // TODO: confirm the real start date; the source notes only say it is live in production.
-    period: "2026 – Present",
+    period: "Oct 2026 – Present",
     role: "Solo Fullstack Developer & Technical Owner",
     glyph: "⇄",
     tagline: "An internal platform that turns hand-kept Google Sheets into a daily SEO backlink dashboard, plus a real-time roster for a 24/7 on-call team.",
     stats: [
-      "5 Google Sheets → ~10 dashboards",
-      "28 migrations · ~280 test files",
+      "10,000+ rows synced daily",
+      "5 Google Sheets → 10 dashboards",
       "Solo build, live in production",
     ],
     highlights: [
-      "Designed and built it solo, end to end — data pipeline, Postgres schema and migrations, backend logic and frontend — in a pnpm/TypeScript monorepo of four packages, with a product owner supplying the business rules. Both modules are live in production.",
-      "Backlinks module: a scheduled sync reads five inconsistent Google Sheets as they are, so the SEO team changes nothing about how they work, and computes the daily metrics behind about ten read-only dashboards — per-employee output, keyword targets, GSC and Ahrefs data, domain-pool health and data quality.",
-      "Duty module: a real-time shift roster for a three-region 24/7 rotation, with instant swaps and full history, on-air status derived from server time, structured error logging and a dev-only audit log. Realtime updates fall back to 5-second polling, with a visible connection indicator.",
-      "Dual-redundant scheduling: GitHub's own cron was running 5–9 hours late, so the primary trigger became Supabase pg_cron calling workflow_dispatch through pg_net, with the token in Vault. GitHub's schedule stays as a backup that skips itself if the primary already succeeded; overlap is blocked by a concurrency group and a database lock with a staleness timeout.",
-      "Header-anchor spreadsheet parser: columns are found by header text, not column letter, so it copes with merged two-tier headers, floating month groups and #REF! cells. Every problem becomes a typed warning or error, so one broken block degrades the sync instead of failing it.",
-      "All calculation lives in a pure core library with no I/O — normalisation, work-calendar math and metric functions — which keeps it fully unit-tested and keeps the UI to precomputed snapshots.",
-      "Swaps lock from 15:30:00 to 19:00:00 Vietnam time, and the boundary is decided by the Postgres clock inside the transaction after row locks are taken — never by client or app-server time. The browser runs an NTP-style clock estimator that discards samples it cannot trust, such as after the device sleeps.",
-      "Every state-changing duty action carries an idempotency key, so a double-click or a retry on a flaky connection replays the first result instead of creating a duplicate swap.",
-      "Security as code: row-level security is default-deny with default privileges revoked at schema level, denied access raises a real permission error, roles (staff, PO, admin, dev) are enforced in Postgres, and the realtime channel carries only short-lived 'refetch' signals, never data.",
-      "A fail-closed maintenance job archives old action-log rows to a Google Sheet and deletes only the rows it has read back and confirmed saved, while watching database size against plan limits.",
-      "Backed by 28 migrations and about 280 test files, including a duty integration suite that calls Postgres functions on a real database to cover concurrency and role-by-role access, and architecture rules enforced as unit tests.",
+      "The SEO team tracked backlinks in five inconsistent Google Sheets. With a product owner supplying the business rules, I built a platform, solo and end to end, that reads them as they are, so nobody changes how they work, and turns 10,000+ rows synced daily into ten read-only dashboards. It also runs a real-time duty roster for a three-region 24/7 rotation. Both modules are live in production.",
+      "GitHub's own cron ran 5 to 9 hours late, so the primary trigger became Supabase pg_cron calling workflow_dispatch through pg_net, with the token in Vault. GitHub's schedule stays as a backup that skips itself if the primary already succeeded, and a concurrency group plus a database lock with a staleness timeout block overlap.",
+      "Swaps lock from 15:30:00 to 19:00:00 Vietnam time. The Postgres clock inside the transaction, after row locks are taken, decides the boundary, never the client or the app server. The browser estimates the server clock NTP-style and discards samples it can't trust, such as after the device sleeps. Every state-changing action carries an idempotency key, so a retry replays the first result instead of duplicating a swap.",
+      "The parser finds columns by header text, not column letter, so it copes with merged two-tier headers, floating month groups and #REF! cells. Every problem becomes a typed warning or error, so one broken block degrades the sync instead of failing it.",
+      "Row-level security is default-deny, and roles are enforced in Postgres.",
+      "Integration tests on real Postgres cover concurrency and roles; unit tests enforce architecture rules.",
     ],
     tech: [
       "Next.js",
@@ -239,28 +238,25 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "analyrics",
-    title: "Analyrics — AI Lyrics Analysis",
+    title: "Analyrics: AI Lyrics Analysis",
     org: "Personal project",
     kind: "personal",
     period: "Jan 2026 – Present",
     role: "Fullstack Developer",
     glyph: "♪",
-    tagline: "Search any song and get an AI reading of its lyrics — the vibe, each section in turn, and every metaphor and slang term decoded.",
+    tagline: "Search any song and get an AI reading of its lyrics: the vibe, each section in turn, and every metaphor and slang term decoded.",
     stats: [
-      "Gemini model fallback chain",
-      "Analysis cached per song in PostgreSQL",
-      "Rotating refresh-token auth",
+      "Public code — frontend and backend",
+      "Live demo",
+      "Runs entirely on free-tier Gemini quota",
     ],
     highlights: [
-      "Search the Spotify catalogue, pick a track, and get a structured analysis in Vietnamese: vibe keywords, overview, a section-by-section reading quoting the lyrics, a metaphor and slang decoder, and the core message.",
-      "Lyrics pipeline: exact LrcLib match first, then a scored fuzzy search that cleans Spotify titles ('feat.', 'Remastered') and requires an artist match — Vietnamese music has many songs sharing a title. When LrcLib has nothing, Gemini looks the lyrics up with Google Search grounding; the analysis then runs as a separate JSON-mode call with a response schema, because Gemini rejects tools and JSON output in one request.",
-      "Genre-aware prompt — wordplay and flow for rap, narrative for ballads, classical allusions for cải lương, cultural context for international songs. The stored lyrics are always the source text, never the model's retyped copy, and blocked, RECITATION, SAFETY and truncated responses each map to their own message.",
-      "Model fallback across free-tier Gemini models in priority order: a 429 parks a model until its quota refills — the server's retry delay for per-minute limits, Google's midnight-Pacific reset for daily ones — and 500/503 moves straight to the next. When every model is parked the request fails fast instead of falling through to billed usage.",
-      "Every analysis is cached in PostgreSQL per song, and concurrent requests for the same uncached song share one in-flight generation with a 90s ceiling. Since each cache miss spends AI quota, the analyse endpoint is throttled per client and an Origin-allowlist CSRF check, sharing one list with CORS, stops another site spending it with a visitor's cookies.",
-      "Cookie-based auth with rotating refresh tokens: hashed tokens grouped into families, reuse of a rotated token revokes the whole family, and a one-time grace window covers tabs racing the same rotation. The client coalesces concurrent refreshes, retries 5xx to ride out a cold-starting database, and after a lost race re-reads the session rather than re-sending the old cookie, which the server would treat as theft.",
-      "Shareable song pages: /song/[id] server-renders the title, cover and summary into Open Graph and Twitter metadata, rendered blocking so preview crawlers that run no JavaScript (Facebook, Zalo) still get a card. The page only reads cached analyses, so a crawler can never spend AI quota, and an unknown song is a real 404.",
-      "Profile page with an editable display name, paginated listening history with per-item delete, and a favourites tab. The favourite toggle is optimistic and rolls back if the server refuses; a signed-out tap opens login and completes the favourite afterwards.",
-      "Song page over a blurred cover backdrop with a 30-second Deezer preview, a Spotify embed player and a native share sheet (clipboard fallback); trending grid with load-more; Framer Motion transitions throughout.",
+      "I built Analyrics, a fullstack app where you search any Spotify track and get an AI reading of its lyrics in Vietnamese: the vibe, each section in turn, and every metaphor and slang term decoded. It is live, with public frontend and backend repos, and runs entirely on free-tier Gemini quota.",
+      "I chained free-tier Gemini models in priority order. A 429 parks a model until its quota refills (the server's retry delay for per-minute limits, Google's midnight-Pacific reset for daily ones), and a 500 or 503 moves straight to the next. When every model is parked, the request fails fast instead of falling through to billed usage.",
+      "Lyrics come from an exact LrcLib match first, then a scored fuzzy search that cleans Spotify titles ('feat.', 'Remastered') and requires an artist match, because Vietnamese music has many songs sharing a title. If LrcLib has nothing, Gemini looks them up with Google Search grounding. The analysis then runs as a separate JSON-mode call, because Gemini rejects tools and JSON output in one request.",
+      "Every analysis is cached in PostgreSQL per song, and concurrent requests for the same uncached song share one generation with a 90-second ceiling. Each cache miss spends AI quota, so the endpoint is throttled per client, and an Origin-allowlist CSRF check stops another site spending it with a visitor's cookies.",
+      "Cookie auth with rotating refresh tokens; reuse revokes the whole token family.",
+      "Song pages are server-rendered, so Facebook and Zalo crawlers get a preview card.",
     ],
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "NestJS", "Node.js", "PostgreSQL", "Prisma", "SQL", "REST API", "LLM", "Gemini", "JWT", "Jest"],
     cover: { src: "/images/analyrics.webp", alt: "Analyrics song page: album cover, vibe keywords, favourite and share buttons, and the core message of the lyrics" },
@@ -330,25 +326,23 @@ export const PROJECTS: Project[] = [
   {
     id: "multishare-landing",
     title: "Multishare Landing Site",
-    org: "Nam Viet — Multishare",
+    org: "Nam Viet · Multishare",
     kind: "company",
     period: "Jul 2026 – Sep 2026",
     role: "Frontend Developer",
     glyph: "</>",
     tagline: "A bilingual multi-page marketing site, built section by section against a moving brief.",
     stats: [
-      "5 page groups",
-      "Bilingual site",
+      "5 page groups, bilingual",
       "Handed over, still in use",
     ],
     highlights: [
-      "Delivered the whole site — five page groups — and handed it over to the Multishare team, where it is still in use.",
-      "Cross-cutting: bilingual content handling across the whole site, a standardised button system, and the typography, colour and layout fixes that came with each review round.",
-      "Homepage: hero typography with a flipping logo animation, desktop navbar and its section routing, and the full colour pass from the business section through to the footer.",
-      "Services: hero layout, a filter across solutions, in-solution product search, the product list and the product detail page.",
-      "Products: hero layout, the main product list wired to mock data, and the detail page.",
-      "Insights: tabs for Blog and Case Studies, filtering articles by their linked case study, the article list and the article detail page.",
-      "Our Company: hero layout and the page template.",
+      "Multishare needed a bilingual, multi-page marketing site. I delivered all five page groups as the frontend developer and handed the site to the Multishare team, where it is still in use.",
+      "On the homepage I built the hero typography with its flipping logo animation, the desktop navbar with section routing, and the colour pass from the business section down to the footer.",
+      "Services has a filter across solutions, product search inside a solution, a product list and a detail page. Insights has Blog and Case Studies tabs, with articles filterable by their linked case study.",
+      "The brief kept moving, so I built section by section and took typography, colour and layout fixes from each review round.",
+      "Bilingual content works across the whole site, with one standard button system.",
+      "Products has a mock-data list and detail page; Our Company has a page template.",
     ],
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "i18n", "JavaScript"],
     cover: { src: "/images/multishare.webp", alt: "Multishare homepage hero: headline on data and AI business models, language switch and the Explore Solutions button" },
@@ -364,22 +358,23 @@ export const PROJECTS: Project[] = [
     glyph: "§",
     tagline: "Core Go services for a legal-tech platform that searches patent and copyright records.",
     stats: [
-      "4 patent data providers",
+      "4 patent sources: USPTO, EPO, Lens.org, SerpAPI",
       "Kafka consumer-group pipelines",
-      "Gemini-powered insight layer",
+      "Gemini insight layer over search results",
     ],
     highlights: [
-      "Built data synchronisation pipelines on Kafka consumer groups with parallel processing, pulling patent data from USPTO, EPO, Lens.org and SerpAPI.",
-      "Developed an API service that joins product metadata (UPCitemdb) with IP metadata (USPTO) and uses the Gemini LLM to add higher-level analytic insight to results.",
-      "Optimised MySQL for complex intellectual-property searches and implemented rate-limiting strategies that absorb external API constraints without downtime.",
-      "Diagnosed and fixed critical bottlenecks under high-load ingestion — memory leaks and data race conditions — protecting data integrity.",
+      "The platform serves companies, legal professionals and courts that need to search patent and copyright records. As API engineer I built the Go sync pipelines on Kafka consumer groups, with parallel processing, that pull patent data from USPTO, EPO, Lens.org and SerpAPI.",
+      "Under high-load ingestion I found memory leaks and data race conditions, and fixed them to protect data integrity.",
+      "An API service joins product metadata from UPCitemdb with IP metadata from USPTO, and the Gemini LLM adds analytic insight to the results.",
+      "Rate limiting absorbs external API constraints without downtime.",
+      "I tuned MySQL for complex intellectual-property searches.",
     ],
     tech: ["Golang", "MySQL", "Kafka", "Goroutines", "REST API", "LLM", "SQL"],
     cover: { src: "/images/acamar-patent-api.webp", alt: "Patent intelligence dashboard linking USPTO and EPO records to product metadata and AI-generated insights" },
   },
   {
     id: "space1",
-    title: "Space1 — KOL Management Platform",
+    title: "Space1: KOL Management Platform",
     org: "MCV Complex",
     kind: "company",
     period: "Mar 2024 – Mar 2025",
@@ -387,23 +382,23 @@ export const PROJECTS: Project[] = [
     glyph: "◷",
     tagline: "An all-in-one platform where social media creators track revenue, operations and channel performance.",
     stats: [
-      "Reports over millions of records",
-      "10+ critical defects resolved",
+      "Reporting over 5M+ records",
       "Node.js on Cassandra and Elasticsearch",
     ],
     highlights: [
-      "Engineered the data-fetching strategy for reporting modules handling millions of records: React Query for server state, cache policy, and server-side pagination to keep the UI responsive.",
-      "Architected and maintained REST APIs in Node.js over Cassandra and Elasticsearch for real-time feeds and high-concurrency reporting dashboards.",
-      "Built the UI for Meta Threads integration, a TikTok Shop prototype and an interactive AI chatbot.",
-      "Created a reusable component library — data grids, multi-level filters — that shortened delivery time for later features.",
-      "Resolved 10+ critical UI/UX defects and reworked the post data lifecycle, improving reliability and retention.",
+      "Creators use Space1 to track revenue, operations and channel performance, and its reports run over 5M+ records. I engineered the data-fetching strategy that keeps them responsive: React Query for server state, a cache policy and server-side pagination.",
+      "I architected and maintained the Node.js REST APIs over Cassandra and Elasticsearch behind the real-time feeds and high-concurrency reporting dashboards.",
+      "I built a reusable component library, with data grids and multi-level filters, that shortened delivery of later features.",
+      "I reworked the post data lifecycle for reliability and retention.",
+      "I fixed 10+ critical UI/UX defects.",
+      "I built UIs for Meta Threads, a TikTok Shop prototype and an AI chatbot.",
     ],
     tech: ["React", "Node.js", "Cassandra", "Elasticsearch", "REST API", "JavaScript"],
     cover: { src: "/images/space1.webp", alt: "Space1 dashboard: creator totals, multi-channel revenue chart, creator performance table and AI assistant chat" },
   },
   {
     id: "evebox",
-    title: "EveBox — Event Ticketing Platform",
+    title: "EveBox: Event Ticketing Platform",
     org: "Graduation project · 6 people",
     kind: "school",
     period: "Sep 2024 – Aug 2025",
@@ -411,17 +406,17 @@ export const PROJECTS: Project[] = [
     glyph: "▣",
     tagline: "An event management and ticketing platform with an AI assistant, personalised suggestions and organiser analytics.",
     stats: [
-      "Under 150ms per call",
-      "Bugs down 30% (Jira logs)",
+      "Under 150ms per call (internal testing)",
+      "Bug reports down ~30% vs prior 2 months (Jira)",
       "Team of 6",
     ],
     highlights: [
-      "Co-designed a multi-database backend inspired by microservices principles, applying dependency injection throughout NestJS.",
-      "Brought response latency under 150ms per call using gRPC and file caching.",
-      "Co-developed a Python service in front of the OpenAI API that normalises responses so the frontend has one error shape to handle.",
-      "Implemented JWT authentication and role-based authorisation on every endpoint.",
-      "Set the ESLint and review standard for the team — bugs down 30% measured over Jira logs — and led reviews focused on component reuse and API integration.",
-      "Introduced GitHub Actions for CI: automated checks, tests and a standardised pipeline.",
+      "Six of us built EveBox, an event ticketing platform. I set the ESLint and review standard and led reviews on component reuse and API integration, and bug reports fell about 30% against the prior two months (Jira).",
+      "Using gRPC and file caching, I brought response latency under 150ms per call (internal testing).",
+      "I co-designed a multi-database backend inspired by microservices principles, with dependency injection throughout NestJS.",
+      "I co-developed a Python service in front of the OpenAI API that gives the frontend one error shape to handle.",
+      "I put JWT authentication and role-based authorisation on every endpoint.",
+      "I introduced GitHub Actions CI: automated checks, tests and one standard pipeline.",
     ],
     tech: ["Next.js", "NestJS", "PostgreSQL", "TypeScript", "Tailwind CSS", "Python", "gRPC", "GitHub Actions", "SQL", "React", "Microservices", "REST API"],
     cover: { src: "/images/evebox.webp", alt: "EveBox event page with ticket tiers, organiser analytics cards and an AI event assistant chat" },
@@ -449,10 +444,10 @@ export const PROJECTS: Project[] = [
       "Natural-language search",
     ],
     highlights: [
-      "Built the full authentication flow — email activation, password recovery and validation on both ends — for secure onboarding.",
-      "Developed the filtering and sorting system for movie collections, tuning Next.js state and using React Query to cache and synchronise data from three API sources.",
-      "Architected the user profile and movie detail modules, including rating, watchlists and AI-driven search results.",
-      "Led the refactor of frontend logic into reusable atomic components, cutting duplication across large feature updates.",
+      "Three of us built a recommendation platform that answers natural-language queries across TMDb, Google Books and OpenAI. I built the filtering and sorting for movie collections, tuning Next.js state and using React Query to cache and synchronise data from the three API sources.",
+      "I architected the user profile and movie detail modules, with ratings, watchlists and AI-driven search results.",
+      "Auth covers email activation and password recovery, validated on both ends.",
+      "I led the refactor of frontend logic into reusable atomic components, cutting duplication.",
     ],
     tech: ["Next.js", "TypeScript", "Tailwind CSS", "NestJS", "PostgreSQL", "React Query", "SQL", "React"],
     cover: { src: "/images/discovery-app.webp", alt: "Movie and book discovery grid with a natural-language AI search bar and a pairing suggestion card" },
@@ -483,7 +478,7 @@ export const EXPERIENCE: Experience[] = [
     period: "Jul 2026 – Present",
     summary: "Joined the Dev team and own production products.",
     bullets: [
-      "Own the VOH AI question widget end to end — embed script, answer page, editor console, API, automation and the GA4/GTM measurement stack.",
+      "Own the VOH AI question widget end to end: embed script, answer page, editor console, API, automation and the GA4/GTM measurement stack.",
       "Built and run, solo, an internal platform for the SEO and media teams: a daily backlink-tracking dashboard fed from Google Sheets, and a real-time duty roster for a 24/7 on-call rotation.",
       // HIDDEN with the metrics-work-logger project (to be restored):
       // "Built, solo, an internal daily metrics work logger for a QC team: a server-authoritative timer, one entry per person, task and day, and a full audit trail, with deny-all row-level security as a backstop.",
@@ -587,7 +582,7 @@ export const CV_UI = {
 export const CONTACT: { eyebrow: string; message: string; links: ContactLink[] } = {
   eyebrow: "// end of page",
   message:
-    "Thanks for scrolling all the way down. If any of this looks like the kind of work your team needs, I would be glad to talk — I take every opportunity seriously, and I would enjoy building something with you.",
+    "Thanks for scrolling all the way down. If any of this looks like the kind of work your team needs, I would be glad to talk. I take every opportunity seriously, and I would enjoy building something with you.",
   links: [
     { label: "email", value: SITE.email, href: `mailto:${SITE.email}` },
     { label: "github", value: displayUrl(GITHUB_URL), href: GITHUB_URL },
@@ -598,7 +593,7 @@ export const CONTACT: { eyebrow: string; message: string; links: ContactLink[] }
 };
 
 export const FOOTER = {
-  credit: "Truong Tan Dat — Fullstack Developer",
+  credit: "Truong Tan Dat | Fullstack Developer",
   builtWith: "Built with Next.js, Tailwind CSS and Framer Motion",
 };
 
@@ -623,10 +618,10 @@ export const MODAL_UI = {
   statsLabel: "Key facts",
   stackHeading: "// stack",
   privateSource:
-    "Company project — source code is private, so there is no repository link. Happy to walk through the architecture in a conversation.",
+    "Company project: source code is private, so there is no repository link. Happy to walk through the architecture in a conversation.",
   // A company project with a repo link: it is documentation, not the source.
   privateSourceDocs:
-    "Company project — the source code is private. The repository above is a public architecture write-up, not the code itself. Happy to walk through the details in a conversation.",
+    "Company project: the source code is private. The repository above is a public architecture write-up, not the code itself. Happy to walk through the details in a conversation.",
   github: "View on GitHub", // a project with one repository
   githubPrefix: "GitHub", // one of several: `GitHub · Frontend`
   live: "Live demo",

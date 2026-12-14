@@ -8,7 +8,9 @@ want to start a conversation.
 
 - `docs/prototype.html` — approved visual prototype (Tailwind CDN, vanilla JS). The layout,
   copy, interaction behaviour and colour tokens in this file are **already signed off**.
-  Port it; do not redesign it from scratch.
+  Port it; do not redesign it from scratch. The owner has since revised some copy (hero right
+  column and body, the About quote's position, every project's `stats` and `highlights`): where
+  `src/data/portfolio.ts` and the prototype differ, the data file wins.
 - `docs/TruongTanDat-CV.pdf` — the CV. Source of truth for roles, dates and tech stacks.
 - `docs/Form_-_ĐGTV_-_NamViet.xlsx` — probation evaluation. Source of truth for the two
   company projects done at Nam Viet.
@@ -16,6 +18,11 @@ want to start a conversation.
 Content rules:
 - The **LiveMaster** project is deliberately excluded. Never add it.
 - Do not invent metrics, client names, or project outcomes that are not in these documents.
+  The one exception is a short list of figures the owner confirmed directly and that are **not**
+  in `docs/`, so keep the owner's evidence for them: VOH "100+ articles"; Backlinks "10,000+ rows
+  synced daily", "10 dashboards" and the "Oct 2026" start; Space1 "5M+ records"; EveBox "under
+  150ms per call (internal testing)" and "bug reports down ~30% vs the prior 2 months (Jira)";
+  Analyrics "free-tier Gemini quota". Do not extend this list without the owner.
 
 ## Stack
 
@@ -93,12 +100,17 @@ browser font-size setting.
 hero), Projects `lg/lg` on the full-bleed `.projects-plate` band (the centrepiece), Experience
 `md/sm`, Skills `sm/md`, Contact `xl` above (the closing pause).
 
-**Hero.** At `lg`+ `.hero-grid` places intro + CTAs left and the quote right as a
-`.pull-quote` (leaf rule, `.copy-surface`, no box, no blur); DOM order stays intro → quote →
-CTAs. The quote must never out-weigh the name: shrink the quote, never the name. Name
+**Hero.** At `lg`+ `.hero-grid` stacks intro + CTAs on the left and puts the proof list on the
+right, spanning both rows and top-aligned (`grid-template-rows: auto 1fr`); DOM order stays
+intro → proof → CTAs. The right column is `HERO.proof` (three evidence lines) plus
+`HERO.status` (availability), a `<ul role="list">` (`.hero-proof`: leaf rule, `.copy-surface`,
+no box, no blur). The status line is set apart by a dashed rule and a muted colour because it is
+a condition, not an achievement. Keep every line short and keep `HERO.body` from repeating them.
+The proof list must never out-weigh the name: shrink the list, never the name. The pull-quote
+("An engine moves a car…") no longer lives here: it opens About (`ABOUT.quote`). Name
 tracking is `-0.025em` below `md` and `-0.04em` from `md` — measured: at 41.6px Consolas
 keeps only 1px between glyphs at `-0.04em`; ≥ 4px everywhere at 112px in both faces.
-`text-wrap: balance` on the lead and headings (the lead has a ` ` before its dash so a
+`text-wrap: balance` on the lead, headings and proof lines (the lead has a ` ` before its dash so a
 line never starts with "—"). Primary CTA is filled (`bg-leaf-text`), secondary outline. A
 static `.hero::before` light (`--hero-light`) and a zero-width `.hero-caret` after the name,
 shown once the decode settles.
@@ -106,7 +118,8 @@ shown once the decode settles.
 **Material.** Raised surfaces share one material: `.material-sm` (chips), `.material` (project
 cards, contact grid, skill bubbles), `.material-lg` (modal sheet) — a 1px inner top highlight
 plus a soft resting shadow (`--material-*` tokens per theme). Light-theme card hover deepens
-it with the sea shadow. The pull-quote is deliberately *not* a material surface (it has no box).
+it with the sea shadow. The pull-quote (top of About) and the hero proof list are deliberately *not*
+material surfaces (they have no box).
 
 **Background layers**, bottom to top: tide gradient, grid, **grain**, cursor spotlight, then
 content (`main`, z-10). Grain strength is the single token `--grain-opacity` on `:root`
@@ -250,8 +263,8 @@ export interface Project {
   role: string;
   tagline: string;
   glyph: string;              // cover fallback: shows while loading, or if the image fails
-  stats?: string[];           // ≤ 3 sourced facts: a line on the card, a strip atop the modal. Never invent one.
-  highlights: string[];       // headline outcomes first; the modal shows 4, the rest sit in a <details>
+  stats?: string[];           // ≤ 3 owner-confirmed facts, verbatim: a line on the card, a strip atop the modal. Never invent one.
+  highlights: string[];       // ≤ 6, strongest four first (the modal shows 4, the rest sit in a <details>); see "Writing stats and highlights"
   tech: string[];             // authoritative, complete stack — see rules below
   // A project can own several repositories; `label` ("Frontend", "Backend") tells them
   // apart in the modal and is required past the first one.
@@ -267,6 +280,24 @@ export interface Skill {
 export type SkillGroup = "language" | "frontend" | "backend" | "data" | "ops";
 export interface Experience { id: string; company: string; role: string; period: string; summary: string; bullets: string[]; projectIds: string[]; }
 ```
+
+**Writing `stats` and `highlights`.** Impact over activity: never a commit, file, migration or PR
+count (vanity metrics read as junior).
+- `stats`: at most 3, owner-confirmed, kept verbatim; do not reword them.
+- `highlights`: at most 6. The first bullet is problem → what I did → result, and each half may
+  use only what the data supports; if it has no real problem or result, say so in Open TODOs
+  rather than invent one. The first four are the strongest, because the modal shows four and most
+  readers stop there. At least two bullets are short (under 15 words, plain words), so the list
+  never has a single rhythm. Each project keeps one "human" bullet (something that broke, a wrong
+  assumption, a trade-off), taken from real data only; the GitHub cron running 5 to 9 hours late
+  in Backlinks is the model.
+- Only condense, merge and reword what is already in the data: no new fact, technology or number.
+- Avoid the machine-written tells: em dashes as joiners, and stock phrases repeated across
+  projects (fault-tolerant, defense in depth, fail-closed, server-authoritative).
+- Punctuation: ` | ` in the site title (`SITE.title`, the OG alt and `FOOTER.credit` stay in
+  step), ` · ` in `org`, `:` in project titles, commas, colons and full stops inside sentences.
+  The em dashes left on purpose: `HERO.lead` and the quote caption (signed-off copy), the stat
+  "Public code — frontend and backend" (verbatim), code comments, and the hidden block.
 
 The skill ↔ project relationship is declared once, in `tech`. The skill bubbles and the
 modal tags both derive from it — never maintain a second mapping.
@@ -322,7 +353,7 @@ No phone number is published on the page (removed by the owner); do not add one 
 
 ## SEO
 
-In `app/layout.tsx`: `metadataBase`, `title.template`, `description`, `alternates.canonical`,
+In `app/layout.tsx`: `metadataBase`, `title.template` (`%s | Truong Tan Dat`), `description`, `alternates.canonical`,
 `openGraph` (`type: "profile"`, 1200×630 image), `twitter: "summary_large_image"`, and a
 JSON-LD `Person` block with `sameAs` pointing at GitHub and LinkedIn.
 
@@ -361,6 +392,14 @@ candidate competing for the same tab slot, for the sake of clients that request
 - Covers: the current images look like illustrative mockups (brand names such as "crisp" and "cinebook", invented figures, garbled filler text), not captures of the real products. Swap in real screenshots when available; the owner will supply them. The proposed Backlinks data-flow diagram cover is still an option.
 - `metrics-work-logger` (hidden, see Data) has no cover file yet: before restoring it, supply a 920×460 WebP at
   `public/images/metrics-work-logger.webp`. Its `org` ("Nam Viet — internal tool") and title are also unconfirmed.
+- Hero proof line 3, "Two internal platforms built solo, both in production": only one solo platform
+  (Backlinks and Duty) is visible while `metrics-work-logger` is hidden. Restore that project
+  (it needs a cover) or reword the line.
+- Highlights: Voh, Analyrics, Multishare, Acamar, Space1, EveBox and Discovery have no real
+  "human" bullet and most have a thin "problem" half in bullet 1, because the data holds none. The
+  owner will supply them; do not invent. Backlinks is the only project that already has one.
+- `metrics-work-logger` (hidden) still has its old 11 highlights and two vanity stats (`~60 Vitest
+  files`, `118 commits`); condense it to the rules above before restoring it.
 - `CV_URL` (`src/data/portfolio.ts`) is set to the Google Drive CV. Check the file stays shared as "anyone with the link".
 - The GitHub and LinkedIn URLs are confirmed final; the contact cards and JSON-LD `sameAs` both
   derive from the same constants. `SITE_URL` is final (`https://dat-dev-portfolio-five.vercel.app`; `public/og.png`
