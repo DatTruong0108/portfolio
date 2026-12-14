@@ -52,6 +52,9 @@ export interface Experience {
   summary: string;
   bullets: string[];
   projectIds: string[];
+  // "study" is context, not a job (the graduation project): drawn lighter in the timeline.
+  // Periods may overlap; the list is shown in array order, never sorted or clipped by date.
+  kind?: "work" | "study";
 }
 
 export interface AboutFact {
@@ -491,7 +494,7 @@ export const EXPERIENCE: Experience[] = [
     company: "Acamar AI (Anygen AI)",
     role: "API Engineer",
     period: "Feb 2026 – Jun 2026",
-    summary: "Core Go APIs for a legal-tech platform serving companies, legal professionals and courts.",
+    summary: "Core Go APIs for a legal-tech platform serving companies, legal professionals and courts. Role ended when the company closed out its stealth-phase build.",
     bullets: [
       "Kafka-based synchronisation pipelines against four international patent providers.",
       "MySQL tuning, rate-limit handling, and fixes for memory leaks and race conditions under load.",
@@ -508,6 +511,18 @@ export const EXPERIENCE: Experience[] = [
       "Reporting modules over millions of records, with React Query and server-side pagination.",
       "Node.js REST APIs on Cassandra and Elasticsearch for real-time, high-concurrency dashboards.",
     ],
+  {
+    // Deliberately overlaps MCV Complex (Mar 2024 – Mar 2025): I studied in my final year while working.
+    id: "vnu-hcm",
+    company: "University of Science, VNU-HCM",
+    role: "Final year & graduation project",
+    period: "Aug 2024 – Nov 2025",
+    kind: "study",
+    summary:
+      "Final year of the B.Sc. in Software Engineering, centred on the EveBox graduation project with a team of six, partly alongside my role at MCV Complex.",
+    bullets: [],
+    projectIds: ["evebox"],
+  },
     projectIds: ["space1"],
   },
 ];
