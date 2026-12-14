@@ -277,8 +277,8 @@ modal tags both derive from it — never maintain a second mapping.
   project's `tech`. Their chips have no bubble, like Redis, SQL Server, MongoDB, Cursor and
   Claude CLI.
 
-Eight projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `analyrics`, `multishare-landing`,
-`acamar-patent-api`, `space1`, `evebox`, `discovery-app`. (Analyrics moved up from sixth to third, owner-approved:
+Nine projects, in this order: `voh-ai-widget`, `backlinks-duty-platform`, `analyrics`, `metrics-work-logger`,
+`multishare-landing`, `acamar-patent-api`, `space1`, `evebox`, `discovery-app`. (Analyrics moved up from sixth to third, owner-approved:
 it is the one project with public repositories.)
 
 **CV button.** `CV_URL` in `portfolio.ts` is the Google Drive link to the CV. It feeds the hero `CvButton` (tertiary,
@@ -348,6 +348,8 @@ candidate competing for the same tab slot, for the sake of clients that request
 ## Open TODOs
 
 - Covers: the current images look like illustrative mockups (brand names such as "crisp" and "cinebook", invented figures, garbled filler text), not captures of the real products. Swap in real screenshots when available; the owner will supply them. The proposed Backlinks data-flow diagram cover is still an option.
+- `metrics-work-logger` has no cover file yet: supply a 920×460 WebP at `public/images/metrics-work-logger.webp`
+  (the glyph shows until then). Its `org` ("Nam Viet — internal tool") and title are also unconfirmed.
 - `CV_URL` (`src/data/portfolio.ts`) is set to the Google Drive CV. Check the file stays shared as "anyone with the link".
 - The GitHub and LinkedIn URLs are confirmed final; the contact cards and JSON-LD `sameAs` both
   derive from the same constants. Still marked `TODO`: the site URL (`SITE_URL`) and the school projects' repo links —
