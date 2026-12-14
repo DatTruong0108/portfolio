@@ -597,7 +597,7 @@ export const CV_UI = {
 export const CONTACT: { eyebrow: string; message: string; links: ContactLink[] } = {
   eyebrow: "// end of page",
   message:
-    "Thanks for scrolling all the way down. If any of this looks like the kind of work your team needs, I would be glad to talk. I take every opportunity seriously, and I would enjoy building something with you.",
+    "Thanks for reading this far. I work best when a feature runs the whole way — the schema, the API, and the screen someone actually uses. AI and fintech interest me most, though a good problem is a good problem. If your team has one, I'd be glad to talk.",
   links: [
     { label: "email", value: SITE.email, href: `mailto:${SITE.email}` },
     { label: "github", value: displayUrl(GITHUB_URL), href: GITHUB_URL },
