@@ -1,17 +1,15 @@
-import type { ReactNode } from "react";
 import { SECTIONS, type SectionId } from "@/data/portfolio";
 import { Reveal } from "@/components/Reveal";
 
 interface SectionHeadingProps {
   sectionId: SectionId;
-  actions?: ReactNode; // controls placed at the end of the heading row
   className?: string;
 }
 
 // Index 01-05 follows the nav order (home excluded), matching the left rail index.
 const INDEXED_SECTIONS = SECTIONS.filter((section) => section.id !== "home");
 
-export function SectionHeading({ sectionId, actions, className = "mb-12" }: SectionHeadingProps) {
+export function SectionHeading({ sectionId, className = "mb-12" }: SectionHeadingProps) {
   const label = SECTIONS.find((section) => section.id === sectionId)?.label;
   const index = String(INDEXED_SECTIONS.findIndex((section) => section.id === sectionId) + 1).padStart(2, "0");
 
@@ -24,7 +22,6 @@ export function SectionHeading({ sectionId, actions, className = "mb-12" }: Sect
         <h2 className="text-section tracking-tight text-balance text-ink">{label}</h2>
       </div>
       <div className="hairline min-w-10 flex-1" aria-hidden="true" />
-      {actions}
     </Reveal>
   );
 }

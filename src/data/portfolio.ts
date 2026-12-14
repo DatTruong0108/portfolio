@@ -17,6 +17,9 @@ export interface Project {
   title: string;
   org: string;
   kind: ProjectKind; // "company" hides the repository links
+  // Shown as a card in the featured grid. Array order is the display order, so the featured
+  // projects come first, in the owner's order; the rest are listed under "Also built".
+  featured?: boolean;
   period: string;
   role: string;
   glyph: string; // cover fallback: shows while the image loads, or if it is missing or fails
@@ -49,12 +52,12 @@ export interface Experience {
   company: string;
   role: string;
   period: string;
-  summary: string;
-  bullets: string[];
-  projectIds: string[];
   // "study" is context, not a job (the graduation project): drawn lighter in the timeline.
   // Periods may overlap; the list is shown in array order, never sorted or clipped by date.
   kind?: "work" | "study";
+  summary: string;
+  bullets: string[];
+  projectIds: string[];
 }
 
 export interface AboutFact {
@@ -158,48 +161,57 @@ export const ABOUT: { quote: string; quoteCaption: string; paragraphs: string[];
       secondary: ["English — professional working proficiency; technical documentation and this site written in English"],
     },
     { term: "based in", primary: "Ho Chi Minh City, Vietnam" },
+    { term: "availability", primary: "Open to remote (GMT+7) and on-site roles in Vietnam" },
     {
       term: "recognition",
       primary: "Top 25, RMIT Accessibility Design 2023",
-    { term: "availability", primary: "Open to remote (GMT+7) and on-site roles in Vietnam" },
     },
   ],
 };
 
 /* ============================================================
-   Projects — order is the display order
+   Projects — order is the display order: featured first, then the rest
    ============================================================ */
 export const PROJECTS: Project[] = [
   {
-    id: "voh-ai-widget",
-    title: "VOH AI Q&A Widget",
-    org: "Nam Viet · VOH",
-    kind: "company",
-    period: "Jul 2026 – Present",
+    id: "analyrics",
+    title: "Analyrics: AI Lyrics Analysis",
+    org: "Personal project",
+    kind: "personal",
+    featured: true,
+    period: "Jan 2026 – Present",
     role: "Fullstack Developer",
-    glyph: "{?}",
-    tagline: "An embeddable AI question block that turns the end of a news article into a conversation.",
+    glyph: "♪",
+    tagline: "Search any song and get an AI reading of its lyrics: the vibe, each section in turn, and every metaphor and slang term decoded.",
     stats: [
-      "Live on 100+ articles, national news site",
-      "Shadow DOM embed, isolated from host CSS",
-      "Sports feed synced every 20 minutes",
+      "Public code — frontend and backend",
+      "Live demo",
+      "Runs entirely on free-tier Gemini quota",
     ],
     highlights: [
-      "I built an embeddable AI question block that turns the end of a news article into a conversation. It is live on 100+ articles of a national news site, wrapped in Shadow DOM so the host's CSS can't collide with it and the page loads no slower.",
-      "Answers stream in with a 9-second ceiling, and a 'show all' button skips the wait. Revisited answers appear instantly from local history.",
-      "Measurement runs through GTM: 5 GA4 events (impression, question click, answer view, read depth, back-to-article) and 4 custom dimensions, with a cross-check routine to catch data loss.",
-      "Behind the widget: a CDN-cached read API with server-side domain allow-listing, token-protected ingestion with de-duplication, an editor console with company-email-only login, and a GitHub Actions cron that pulls the sports feed every 20 minutes through an RSS parser.",
-      "The block hides itself when a piece has no questions or the API fails.",
-      "The block re-renders as readers move between articles, with no full reload.",
+      "I built Analyrics, a fullstack app where you search any Spotify track and get an AI reading of its lyrics in Vietnamese: the vibe, each section in turn, and every metaphor and slang term decoded. It is live, with public frontend and backend repos, and runs entirely on free-tier Gemini quota.",
+      "I chained free-tier Gemini models in priority order. A 429 parks a model until its quota refills (the server's retry delay for per-minute limits, Google's midnight-Pacific reset for daily ones), and a 500 or 503 moves straight to the next. When every model is parked, the request fails fast instead of falling through to billed usage.",
+      "Lyrics come from an exact LrcLib match first, then a scored fuzzy search that cleans Spotify titles ('feat.', 'Remastered') and requires an artist match, because Vietnamese music has many songs sharing a title. If LrcLib has nothing, Gemini looks them up with Google Search grounding. The analysis then runs as a separate JSON-mode call, because Gemini rejects tools and JSON output in one request.",
+      "Every analysis is cached in PostgreSQL per song, and concurrent requests for the same uncached song share one generation with a 90-second ceiling. Each cache miss spends AI quota, so the endpoint is throttled per client, and an Origin-allowlist CSRF check stops another site spending it with a visitor's cookies.",
+      "Cookie auth with rotating refresh tokens; reuse revokes the whole token family.",
+      "Song pages are server-rendered, so Facebook and Zalo crawlers get a preview card.",
     ],
-    tech: ["Next.js", "TypeScript", "Shadow DOM", "REST API", "CDN Cache", "GitHub Actions", "GA4", "GTM", "RSS", "JavaScript"],
-    cover: { src: "/images/voh-ai-widget.webp", alt: "AI question block under a sports news article: suggested reader questions and a streaming answer box with a show-all button" },
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "NestJS", "Node.js", "PostgreSQL", "Prisma", "SQL", "REST API", "LLM", "Gemini", "JWT", "Jest"],
+    cover: { src: "/images/analyrics.webp", alt: "Analyrics song page: album cover, vibe keywords, favourite and share buttons, and the core message of the lyrics" },
+    links: {
+      repos: [
+        { label: "Frontend", href: "https://github.com/DatTruong0108/analyrics-fe" },
+        { label: "Backend", href: "https://github.com/DatTruong0108/analyrics-be" },
+      ],
+      live: "https://analyrics-tora.vercel.app/",
+    },
   },
   {
     id: "backlinks-duty-platform",
     title: "Backlink Dashboard & Duty Roster",
     org: "Nam Viet · internal platform",
     kind: "company",
+    featured: true,
     period: "Oct 2026 – Present",
     role: "Solo Fullstack Developer & Technical Owner",
     glyph: "⇄",
@@ -240,170 +252,37 @@ export const PROJECTS: Project[] = [
     cover: { src: "/images/backlinks-duty-platform.webp", alt: "Backlink analytics dashboard with daily metrics, acquisition chart and employee output table, next to a 24/7 on-call shift roster" },
   },
   {
-    id: "analyrics",
-    title: "Analyrics: AI Lyrics Analysis",
-    org: "Personal project",
-    kind: "personal",
-    period: "Jan 2026 – Present",
+    id: "voh-ai-widget",
+    title: "VOH AI Q&A Widget",
+    org: "Nam Viet · VOH",
+    kind: "company",
+    featured: true,
+    period: "Jul 2026 – Present",
     role: "Fullstack Developer",
-    glyph: "♪",
-    tagline: "Search any song and get an AI reading of its lyrics: the vibe, each section in turn, and every metaphor and slang term decoded.",
+    glyph: "{?}",
+    tagline: "An embeddable AI question block that turns the end of a news article into a conversation.",
     stats: [
-      "Public code — frontend and backend",
-      "Live demo",
-      "Runs entirely on free-tier Gemini quota",
+      "Live on 100+ articles, national news site",
+      "Shadow DOM embed, isolated from host CSS",
+      "Sports feed synced every 20 minutes",
     ],
     highlights: [
-      "I built Analyrics, a fullstack app where you search any Spotify track and get an AI reading of its lyrics in Vietnamese: the vibe, each section in turn, and every metaphor and slang term decoded. It is live, with public frontend and backend repos, and runs entirely on free-tier Gemini quota.",
-      "I chained free-tier Gemini models in priority order. A 429 parks a model until its quota refills (the server's retry delay for per-minute limits, Google's midnight-Pacific reset for daily ones), and a 500 or 503 moves straight to the next. When every model is parked, the request fails fast instead of falling through to billed usage.",
-      "Lyrics come from an exact LrcLib match first, then a scored fuzzy search that cleans Spotify titles ('feat.', 'Remastered') and requires an artist match, because Vietnamese music has many songs sharing a title. If LrcLib has nothing, Gemini looks them up with Google Search grounding. The analysis then runs as a separate JSON-mode call, because Gemini rejects tools and JSON output in one request.",
-      "Every analysis is cached in PostgreSQL per song, and concurrent requests for the same uncached song share one generation with a 90-second ceiling. Each cache miss spends AI quota, so the endpoint is throttled per client, and an Origin-allowlist CSRF check stops another site spending it with a visitor's cookies.",
-      "Cookie auth with rotating refresh tokens; reuse revokes the whole token family.",
-      "Song pages are server-rendered, so Facebook and Zalo crawlers get a preview card.",
+      "I built an embeddable AI question block that turns the end of a news article into a conversation. It is live on 100+ articles of a national news site, wrapped in Shadow DOM so the host's CSS can't collide with it and the page loads no slower.",
+      "Answers stream in with a 9-second ceiling, and a 'show all' button skips the wait. Revisited answers appear instantly from local history.",
+      "Measurement runs through GTM: 5 GA4 events (impression, question click, answer view, read depth, back-to-article) and 4 custom dimensions, with a cross-check routine to catch data loss.",
+      "Behind the widget: a CDN-cached read API with server-side domain allow-listing, token-protected ingestion with de-duplication, an editor console with company-email-only login, and a GitHub Actions cron that pulls the sports feed every 20 minutes through an RSS parser.",
+      "The block hides itself when a piece has no questions or the API fails.",
+      "The block re-renders as readers move between articles, with no full reload.",
     ],
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "NestJS", "Node.js", "PostgreSQL", "Prisma", "SQL", "REST API", "LLM", "Gemini", "JWT", "Jest"],
-    cover: { src: "/images/analyrics.webp", alt: "Analyrics song page: album cover, vibe keywords, favourite and share buttons, and the core message of the lyrics" },
-    links: {
-      repos: [
-        { label: "Frontend", href: "https://github.com/DatTruong0108/analyrics-fe" },
-        { label: "Backend", href: "https://github.com/DatTruong0108/analyrics-be" },
-      ],
-      live: "https://analyrics-tora.vercel.app/",
-    },
-  },
-  /* HIDDEN for now (to be restored): the whole `metrics-work-logger` project. Un-comment this block,
-     the Nam Viet bullet and its id in EXPERIENCE[].projectIds to bring it back.
-  {
-    id: "metrics-work-logger",
-    title: "Daily Metrics Work Logger",
-    org: "Nam Viet — internal tool", // TODO: confirm the organisation name shown here.
-    kind: "company",
-    period: "Dec 2026",
-    role: "Solo Fullstack Developer",
-    glyph: "◔",
-    tagline: "An internal app where a QC team logs daily metrics work against an auto-started timer, and the lead reviews workload, assigns tasks and audits every edit.",
-    // Sourced from the repository history and ADRs. The "3 working days" and team-size figures in the
-    // docs are still marked "verify before publishing", so they are deliberately not used here.
-    stats: [
-      "Solo build, 118 commits · 9 PRs",
-      "12 recorded architecture decisions",
-      "~60 Vitest files + SQL tests",
-    ],
-    highlights: [
-      "Replaced spreadsheet tracking — no record of who did what, how long it took, or what changed afterwards — with one log entry per person, task and working day, captured by a timer that starts when a task is picked. Built solo, end to end, from the spec to production.",
-      "Server-authoritative time: the browser sends only the start time and elapsed seconds, and the server stamps the end time, clamps clock skew and derives paused time. Elapsed time is recomputed from timestamps rather than accumulated per tick, so background-tab throttling cannot drift it, and the timer survives reloads and multiple tabs.",
-      "Concurrency handled at three layers: a partial unique index as the final arbiter for one log per person, task and day, optimistic locking on updated_at for edits, and a transaction-scoped Postgres advisory lock for checklist-template version bumps.",
-      "Defense in depth: row-level security is on for every table with no policies, so the public key shipped to browsers can read nothing. The privileged key lives in a single server-only module, and a post-build scanner inspects client assets and prerendered payloads and fails the deploy if any secret reaches them.",
-      "Architecture enforced by tests: source-scanning tests fail the build if a Server Action calls anything before its role guard other than fetching the current user, or if a query bypasses the soft-delete helpers.",
-      "Audit trail: an append-only log of every manual edit, delete, proxy entry and assignment change. The business write happens first, and a failed audit write returns a warning instead of rolling back the user's data.",
-      "Role-based access (staff, lead, admin) behind a domain-plus-roster allow-list: Google sign-in restricted to a corporate domain and to pre-provisioned accounts, with sign-up disabled. Identity is re-resolved against the users table on every request, so a deactivated account loses access immediately.",
-      "Versioned checklist templates per person and task: every saved log points at the exact template version it used, and unsaved drafts are bound to that version and working day.",
-      "Latency-aware writes and resilient UI: independent reads run in parallel, since the app host and the database sit in different regions and serial round trips add up; the duplicate check is left to the unique index instead of an extra read, each table has its own Suspense and error boundary, and out-of-range pagination clamps to the last page.",
-      "Sign-in hardening against open redirects and spoofed forwarded-host headers, and PR-only, path-filtered GitHub Actions that skip heavy jobs for docs-only changes.",
-      "AI-assisted workflow: a phased plan with numbered tasks, each trade-off recorded as an ADR with the rejected options, custom Claude Code subagents and safety hooks, and a reviewer agent on every diff. For a production redirect bug it helped rule out the framework with a minimal reproduction, so the fix went into the proxy layer; it also showed that 98% of hosting credits came from deploys, not traffic, which led to a deploy-cadence policy.",
-    ],
-    tech: [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "PostgreSQL",
-      "SQL",
-      "Supabase",
-      "Google OAuth",
-      "Row-Level Security",
-      "PL/pgSQL",
-      "Server Actions",
-      "Netlify",
-      "GitHub Actions",
-      "Vitest",
-    ],
-    // Internal product: no live URL. The repository is a public architecture write-up, not the source.
-    links: {
-      repos: [{ label: "Architecture showcase", href: "https://github.com/DatTruong0108/tracking-insight-architecture-showcase" }],
-    },
-    // TODO: no screenshot yet (glyph shows until the file exists). Supply a 920×460 WebP at this path.
-    cover: { src: "/images/metrics-work-logger.webp", alt: "Daily metrics work logger: task picker with a running timer, a paginated history table and an audit trail of edits" },
-  },
-  */
-  {
-    id: "multishare-landing",
-    title: "Multishare Landing Site",
-    org: "Nam Viet · Multishare",
-    kind: "company",
-    period: "Jul 2026 – Sep 2026",
-    role: "Frontend Developer",
-    glyph: "</>",
-    tagline: "A bilingual multi-page marketing site, built section by section against a moving brief.",
-    stats: [
-      "5 page groups, bilingual",
-      "Handed over, still in use",
-    ],
-    highlights: [
-      "Multishare needed a bilingual, multi-page marketing site. I delivered all five page groups as the frontend developer and handed the site to the Multishare team, where it is still in use.",
-      "On the homepage I built the hero typography with its flipping logo animation, the desktop navbar with section routing, and the colour pass from the business section down to the footer.",
-      "Services has a filter across solutions, product search inside a solution, a product list and a detail page. Insights has Blog and Case Studies tabs, with articles filterable by their linked case study.",
-      "The brief kept moving, so I built section by section and took typography, colour and layout fixes from each review round.",
-      "Bilingual content works across the whole site, with one standard button system.",
-      "Products has a mock-data list and detail page; Our Company has a page template.",
-    ],
-    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "i18n", "JavaScript"],
-    cover: { src: "/images/multishare.webp", alt: "Multishare homepage hero: headline on data and AI business models, language switch and the Explore Solutions button" },
-    links: { live: "https://ms-website-prod.vercel.app/" },
-  },
-  {
-    id: "acamar-patent-api",
-    title: "Patent & IP Search API",
-    org: "Acamar AI (Anygen AI)",
-    kind: "company",
-    period: "Feb 2026 – Jun 2026",
-    role: "API Engineer",
-    glyph: "§",
-    tagline: "Core Go services for a legal-tech platform that searches patent and copyright records.",
-    stats: [
-      "4 patent sources: USPTO, EPO, Lens.org, SerpAPI",
-      "Kafka consumer-group pipelines",
-      "Gemini insight layer over search results",
-    ],
-    highlights: [
-      "The platform serves companies, legal professionals and courts that need to search patent and copyright records. As API engineer I built the Go sync pipelines on Kafka consumer groups, with parallel processing, that pull patent data from USPTO, EPO, Lens.org and SerpAPI.",
-      "Under high-load ingestion I found memory leaks and data race conditions, and fixed them to protect data integrity.",
-      "An API service joins product metadata from UPCitemdb with IP metadata from USPTO, and the Gemini LLM adds analytic insight to the results.",
-      "Rate limiting absorbs external API constraints without downtime.",
-      "I tuned MySQL for complex intellectual-property searches.",
-    ],
-    tech: ["Golang", "MySQL", "Kafka", "Goroutines", "REST API", "LLM", "SQL"],
-    cover: { src: "/images/acamar-patent-api.webp", alt: "Patent intelligence dashboard linking USPTO and EPO records to product metadata and AI-generated insights" },
-  },
-  {
-    id: "space1",
-    title: "Space1: KOL Management Platform",
-    org: "MCV Complex",
-    kind: "company",
-    period: "Mar 2024 – Mar 2025",
-    role: "Fullstack Developer (Intern → Fresher)",
-    glyph: "◷",
-    tagline: "An all-in-one platform where social media creators track revenue, operations and channel performance.",
-    stats: [
-      "Reporting over 5M+ records",
-      "Node.js on Cassandra and Elasticsearch",
-    ],
-    highlights: [
-      "Creators use Space1 to track revenue, operations and channel performance, and its reports run over 5M+ records. I engineered the data-fetching strategy that keeps them responsive: React Query for server state, a cache policy and server-side pagination.",
-      "I architected and maintained the Node.js REST APIs over Cassandra and Elasticsearch behind the real-time feeds and high-concurrency reporting dashboards.",
-      "I built a reusable component library, with data grids and multi-level filters, that shortened delivery of later features.",
-      "I reworked the post data lifecycle for reliability and retention.",
-      "I fixed 10+ critical UI/UX defects.",
-      "I built UIs for Meta Threads, a TikTok Shop prototype and an AI chatbot.",
-    ],
-    tech: ["React", "Node.js", "Cassandra", "Elasticsearch", "REST API", "JavaScript"],
-    cover: { src: "/images/space1.webp", alt: "Space1 dashboard: creator totals, multi-channel revenue chart, creator performance table and AI assistant chat" },
+    tech: ["Next.js", "TypeScript", "Shadow DOM", "REST API", "CDN Cache", "GitHub Actions", "GA4", "GTM", "RSS", "JavaScript"],
+    cover: { src: "/images/voh-ai-widget.webp", alt: "AI question block under a sports news article: suggested reader questions and a streaming answer box with a show-all button" },
   },
   {
     id: "evebox",
     title: "EveBox: Event Ticketing Platform",
     org: "Graduation project · 6 people",
     kind: "school",
+    featured: true,
     period: "Sep 2024 – Aug 2025",
     role: "Frontend, Backend & Code Reviewer",
     glyph: "▣",
@@ -431,6 +310,127 @@ export const PROJECTS: Project[] = [
         { label: "Utils", href: "https://github.com/tabuhcoding/EveboxUtils" }
       ],
     },
+  },
+  {
+    id: "acamar-patent-api",
+    title: "Patent & IP Search API",
+    org: "Acamar AI (Anygen AI)",
+    kind: "company",
+    featured: true,
+    period: "Feb 2026 – Jun 2026",
+    role: "API Engineer",
+    glyph: "§",
+    tagline: "Core Go services for a legal-tech platform that searches patent and copyright records.",
+    stats: [
+      "4 patent sources: USPTO, EPO, Lens.org, SerpAPI",
+      "Kafka consumer-group pipelines",
+      "Gemini insight layer over search results",
+    ],
+    highlights: [
+      "The platform serves companies, legal professionals and courts that need to search patent and copyright records. As API engineer I built the Go sync pipelines on Kafka consumer groups, with parallel processing, that pull patent data from USPTO, EPO, Lens.org and SerpAPI.",
+      "Under high-load ingestion I found memory leaks and data race conditions, and fixed them to protect data integrity.",
+      "An API service joins product metadata from UPCitemdb with IP metadata from USPTO, and the Gemini LLM adds analytic insight to the results.",
+      "Rate limiting absorbs external API constraints without downtime.",
+      "I tuned MySQL for complex intellectual-property searches.",
+    ],
+    tech: ["Golang", "MySQL", "Kafka", "Goroutines", "REST API", "LLM", "SQL"],
+    cover: { src: "/images/acamar-patent-api.webp", alt: "Patent intelligence dashboard linking USPTO and EPO records to product metadata and AI-generated insights" },
+  },
+  {
+    id: "metrics-work-logger",
+    title: "Daily Metrics Work Logger",
+    org: "Nam Viet · internal tool",
+    kind: "company",
+    featured: false,
+    period: "Dec 2026 – Present",
+    role: "Solo Developer (end-to-end owner)",
+    glyph: "◔",
+    tagline: "An internal app where a QC team logs daily metrics work against an auto-started timer, and the lead reviews workload, assigns tasks and audits every edit.",
+    // Stats are the owner's own wording. The "3 working days" and team-size figures in the docs are
+    // still marked "verify before publishing", so they are deliberately not used here.
+    stats: [
+      "Solo build, live in production",
+      "Server-authoritative timer",
+      "Deny-all row-level security as a backstop",
+    ],
+    highlights: [
+      "The QC team tracked metrics work in spreadsheets, with no record of who did what, how long it took or what changed afterwards. I built, solo and end to end, an app that logs one entry per person, task and working day against a timer that starts when a task is picked. It is live in production.",
+      "The server owns the clock: the browser sends only the start time and elapsed seconds, and the server stamps the end time. Elapsed time is recomputed from timestamps, so background tabs cannot drift it, and the timer survives reloads and multiple tabs. A unique index keeps it to one log per person, task and day.",
+      "I isolated a production redirect bug with a minimal reproduction, which ruled out the framework, so the fix went into the proxy layer. I also found that nearly all of the hosting credits came from deploys rather than traffic, which led to a deploy-cadence policy.",
+      "Row-level security is on for every table with no policies, so the public key shipped to browsers can read nothing. The privileged key lives in one server-only module, and a post-build scan fails the deploy if a secret reaches client assets.",
+      "The audit log is append-only, and a failed write never undoes the user's edit.",
+      "AI assistance sped up delivery, and every trade-off is recorded as an ADR.",
+    ],
+    tech: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "PostgreSQL",
+      "SQL",
+      "Supabase",
+      "Google OAuth",
+      "Row-Level Security",
+      "PL/pgSQL",
+      "Server Actions",
+      "Netlify",
+      "GitHub Actions",
+      "Vitest",
+    ],
+    // Internal product: no live URL. The repository is a public architecture write-up, not the source.
+    links: {
+      repos: [{ label: "Architecture showcase", href: "https://github.com/DatTruong0108/tracking-insight-architecture-showcase" }],
+    },
+    cover: { src: "/images/metrics-work-logger.webp", alt: "Daily metrics work logger: task picker with a running timer, a paginated history table and an audit trail of edits" },
+  },
+  {
+    id: "multishare-landing",
+    title: "Multishare Landing Site",
+    org: "Nam Viet · Multishare",
+    kind: "company",
+    period: "Jul 2026 – Sep 2026",
+    role: "Frontend Developer",
+    glyph: "</>",
+    tagline: "A bilingual multi-page marketing site, built section by section against a moving brief.",
+    stats: [
+      "5 page groups, bilingual",
+      "Handed over, still in use",
+    ],
+    highlights: [
+      "Multishare needed a bilingual, multi-page marketing site. I delivered all five page groups as the frontend developer and handed the site to the Multishare team, where it is still in use.",
+      "On the homepage I built the hero typography with its flipping logo animation, the desktop navbar with section routing, and the colour pass from the business section down to the footer.",
+      "Services has a filter across solutions, product search inside a solution, a product list and a detail page. Insights has Blog and Case Studies tabs, with articles filterable by their linked case study.",
+      "The brief kept moving, so I built section by section and took typography, colour and layout fixes from each review round.",
+      "Bilingual content works across the whole site, with one standard button system.",
+      "Products has a mock-data list and detail page; Our Company has a page template.",
+    ],
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "i18n", "JavaScript"],
+    cover: { src: "/images/multishare.webp", alt: "Multishare homepage hero: headline on data and AI business models, language switch and the Explore Solutions button" },
+    links: { live: "https://ms-website-prod.vercel.app/" },
+  },
+  {
+    id: "space1",
+    title: "Space1: KOL Management Platform",
+    org: "MCV Complex",
+    kind: "company",
+    period: "Mar 2024 – Mar 2025",
+    role: "Fullstack Developer (Intern → Fresher)",
+    glyph: "◷",
+    tagline: "An all-in-one platform where social media creators track revenue, operations and channel performance.",
+    stats: [
+      "Reporting over 5M+ records",
+      "Node.js on Cassandra and Elasticsearch",
+    ],
+    highlights: [
+      "Creators use Space1 to track revenue, operations and channel performance, and its reports run over 5M+ records. I engineered the data-fetching strategy that keeps them responsive: React Query for server state, a cache policy and server-side pagination.",
+      "I architected and maintained the Node.js REST APIs over Cassandra and Elasticsearch behind the real-time feeds and high-concurrency reporting dashboards.",
+      "I built a reusable component library, with data grids and multi-level filters, that shortened delivery of later features.",
+      "I reworked the post data lifecycle for reliability and retention.",
+      "I fixed 10+ critical UI/UX defects.",
+      "I built UIs for Meta Threads, a TikTok Shop prototype and an AI chatbot.",
+    ],
+    tech: ["React", "Node.js", "Cassandra", "Elasticsearch", "REST API", "JavaScript"],
+    cover: { src: "/images/space1.webp", alt: "Space1 dashboard: creator totals, multi-channel revenue chart, creator performance table and AI assistant chat" },
   },
   {
     id: "discovery-app",
@@ -467,6 +467,17 @@ export function getProject(id: string): Project | undefined {
   return PROJECTS.find((project) => project.id === id);
 }
 
+// "Jul 2026 – Sep 2026" -> "2026", "Mar 2024 – Mar 2025" -> "2024 – 2025", "Oct 2026 – Present"
+// -> "2026 – Present". Derived from `period`, so the "Also built" rows never hold a second date.
+export function formatProjectYears(period: string): string {
+  const years = period.match(/\d{4}/g) ?? [];
+  if (years.length === 0) return period;
+  const first = years[0];
+  const last = years[years.length - 1];
+  if (period.endsWith("Present")) return `${first} – Present`;
+  return first === last ? first : `${first} – ${last}`;
+}
+
 /* ============================================================
    Experience
    ============================================================ */
@@ -483,11 +494,10 @@ export const EXPERIENCE: Experience[] = [
     bullets: [
       "Own the VOH AI question widget end to end: embed script, answer page, editor console, API, automation and the GA4/GTM measurement stack.",
       "Built and run, solo, an internal platform for the SEO and media teams: a daily backlink-tracking dashboard fed from Google Sheets, and a real-time duty roster for a 24/7 on-call rotation.",
-      // HIDDEN with the metrics-work-logger project (to be restored):
-      // "Built, solo, an internal daily metrics work logger for a QC team: a server-authoritative timer, one entry per person, task and day, and a full audit trail, with deny-all row-level security as a backstop.",
+      "Built, solo, an internal daily metrics work logger for a QC team: a server-authoritative timer, one entry per person, task and day, and a full audit trail, with deny-all row-level security as a backstop.",
       "Built the Multishare marketing site across five page groups, bilingual, and handed it to the owning team.",
     ],
-    projectIds: ["voh-ai-widget", "backlinks-duty-platform", /* "metrics-work-logger", */ "multishare-landing"],
+    projectIds: ["voh-ai-widget", "backlinks-duty-platform", "metrics-work-logger", "multishare-landing"],
   },
   {
     id: "acamar-ai",
@@ -502,16 +512,6 @@ export const EXPERIENCE: Experience[] = [
     projectIds: ["acamar-patent-api"],
   },
   {
-    id: "mcv-complex",
-    company: "MCV Complex",
-    role: "Fullstack Developer",
-    period: "Mar 2024 – Mar 2025",
-    summary: "Worked across the stack on Space1, a management platform for social media creators.",
-    bullets: [
-      "Reporting modules over millions of records, with React Query and server-side pagination.",
-      "Node.js REST APIs on Cassandra and Elasticsearch for real-time, high-concurrency dashboards.",
-    ],
-  {
     // Deliberately overlaps MCV Complex (Mar 2024 – Mar 2025): I studied in my final year while working.
     id: "vnu-hcm",
     company: "University of Science, VNU-HCM",
@@ -523,6 +523,16 @@ export const EXPERIENCE: Experience[] = [
     bullets: [],
     projectIds: ["evebox"],
   },
+  {
+    id: "mcv-complex",
+    company: "MCV Complex",
+    role: "Fullstack Developer",
+    period: "Mar 2024 – Mar 2025",
+    summary: "Worked across the stack on Space1, a management platform for social media creators.",
+    bullets: [
+      "Reporting modules over millions of records, with React Query and server-side pagination.",
+      "Node.js REST APIs on Cassandra and Elasticsearch for real-time, high-concurrency dashboards.",
+    ],
     projectIds: ["space1"],
   },
 ];
@@ -613,16 +623,12 @@ export const FOOTER = {
 };
 
 /* ============================================================
-   Interface copy for the projects carousel and modal
+   Interface copy for the projects section and modal
    ============================================================ */
 export const PROJECTS_UI = {
-  hint: "Drag to browse, or use the arrow keys. Open a card for the full story.",
+  featuredLabel: "Featured projects",
+  alsoBuilt: "Also built",
   openDetails: "open details",
-  railLabel: "Projects",
-  previous: "Previous project",
-  next: "Next project",
-  dotsLabel: "Choose a project",
-  goTo: "Show",
 };
 
 export const MODAL_UI = {
