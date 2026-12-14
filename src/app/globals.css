@@ -428,19 +428,17 @@ html[data-theme="light"] .project-card:has(.card-open:focus-visible) {
   mask-image: linear-gradient(to bottom, #000 65%, transparent);
 }
 
-/* lg+: intro and CTAs stacked on the left, the proof list spanning both rows on the right,
-   all top-aligned so the lead and the first proof line start together. DOM (reading) order
-   stays intro, proof, CTAs. */
+/* lg+: one full-width column. Intro, then the CTAs, then the proof list across the whole
+   container. DOM (reading) order stays intro, proof, CTAs; the CTAs are the only focusable
+   part, so moving the proof list below them visually changes no tab order. */
 @media (min-width: 64rem) {
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "intro proof"
-      "ctas proof";
-    column-gap: clamp(3rem, 6vw, 6rem);
-    align-items: start;
+      "intro"
+      "ctas"
+      "proof";
   }
 }
 

@@ -14,7 +14,7 @@ export function HeroSection() {
             Tracking tightens only from md: at the smallest size Consolas keeps 1px of air at -0.04em. */}
         <h1
           aria-label={HERO.name}
-          className="text-display leading-[0.95] font-bold tracking-[-0.025em] text-balance text-ink md:tracking-[-0.04em]"
+          className="text-display leading-[0.95] font-bold tracking-tight text-balance text-ink md:tracking-[-0.04em]"
         >
           <DecodeText text={HERO.name} caretClassName="hero-caret" />
         </h1>
@@ -27,8 +27,8 @@ export function HeroSection() {
 
           {/* Evidence first, availability last: the status line is set apart by a dashed rule and
               a muted colour because it is a condition, not an achievement. */}
-          <div className="mt-10 [grid-area:proof] lg:mt-0">
-            <ul role="list" className="copy-surface hero-proof max-w-[56ch] text-body">
+          <div className="mt-10 [grid-area:proof] lg:mt-12">
+            <ul role="list" className="copy-surface hero-proof text-body">
               {HERO.proof.map((line) => (
                 <li key={line} className="py-2 text-balance text-ink first:pt-0">
                   {line}
